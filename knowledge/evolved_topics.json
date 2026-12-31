@@ -1,7 +1,16 @@
 {
-  "version": 1,
-  "updated": "2026-12-31T23:48:14",
-  "theme_scores": {},
+  "version": 2,
+  "updated": "2026-12-31T23:50:29",
+  "theme_scores": {
+    "ai_productivity": {
+      "total": 0,
+      "videos": 1,
+      "avg_engagement": 0.0,
+      "top_titles": [
+        "Stop Doing Manual Work: AI Automation Guide 2026"
+      ]
+    }
+  },
   "topics": [
     {
       "theme": "ai_money",
