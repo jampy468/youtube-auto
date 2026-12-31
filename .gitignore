@@ -1,0 +1,25 @@
+# ---- Secrets (NEVER commit) ----
+*credentials.json
+!youtube_credentials.template.json
+*token.pickle
+.env
+.env.local
+
+# ---- Generated media / outputs ----
+daily_content/
+daily_assets/
+batch_output/
+batch_assets/
+output/
+pro_thumbnails/
+assets/
+__pycache__/
+*.pyc
+*.mp4
+*.mp3
+*.wav
+*.png
+
+# ---- OS ----
+.DS_Store
+Thumbs.db

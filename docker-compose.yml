@@ -1,0 +1,51 @@
+# ============================================================
+# DOCKER COMPOSE - DAILY AUTOMATION
+# Deploy with: docker-compose up -d
+# ============================================================
+version: '3.8'
+
+services:
+  # Main automation service
+  automation:
+    build: .
+    container_name: daily-automation
+    restart: unless-stopped
+    environment:
+      - TZ=UTC
+      - PYTHONUNBUFFERED=1
+      # Load from .env file
+      - INSTAGRAM_IG_USER_ID=${INSTAGRAM_IG_USER_ID}
+      - FACEBOOK_PAGE_ID=${FACEBOOK_PAGE_ID}
+    env_file:
+      - .env
+    volumes:
+      # Persistent data - survives container restarts
+      - ./daily_content:/app/daily_content
+      - ./daily_assets:/app/daily_assets
+      # Credentials (read-only for security)
+      - ./youtube_credentials.json:/app/youtube_credentials.json:ro
+      - ./google_drive_credentials.json:/app/google_drive_credentials.json:ro
+      - ./youtube_token.pickle:/app/youtube_token.pickle
+      - ./google_drive_token.pickle:/app/google_drive_token.pickle
+    # Run once daily at 2 AM UTC via cron
+    # For manual run: docker-compose exec automation python daily_automation.py
+    entrypoint: ["cron", "-f"]
+    # Or run once and exit (for GitHub Actions / serverless):
+    # command: ["python", "daily_automation.py"]
+
+  # Optional: Cron sidecar for precise scheduling
+  # (Using cron in main container above is simpler)
+
+  # Optional: Status dashboard web UI
+  # dashboard:
+  #   build: .
+  #   command: ["python", "-m", "http.server", "8080", "--directory", "/app/daily_content"]
+  #   ports:
+  #     - "8080:8080"
+  #   volumes:
+  #     - ./daily_content:/app/daily_content:ro
+
+# Named volumes for credentials (alternative to bind mounts)
+volumes:
+  youtube_tokens:
+  drive_tokens:

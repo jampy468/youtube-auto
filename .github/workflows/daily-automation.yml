@@ -1,0 +1,143 @@
+# ============================================================
+# GITHUB ACTIONS - FREE DAILY AUTOMATION
+# Runs daily at 2 AM UTC on GitHub's servers
+# Limitations: No persistent storage, 6hr timeout, ~10GB disk
+# ============================================================
+name: Daily AI Automation
+
+on:
+  schedule:
+    # Runs daily at 2:00 AM UTC
+    - cron: '0 2 * * *'
+  workflow_dispatch:  # Manual trigger from Actions tab
+
+jobs:
+  daily-automation:
+    name: Generate & Upload Daily Video
+    runs-on: ubuntu-latest
+    timeout-minutes: 300  # 5 hours max
+    
+    permissions:
+      contents: read
+      # For uploading artifacts
+      actions: write
+      
+    steps:
+      # --- Setup ---
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # Need full history for git operations if any
+          fetch-depth: 0
+      
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+      
+      - name: Install system dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg libsm6 libxext6 libxrender-dev libglib2.0-0 fonts-dejavu-core fonts-liberation2
+      
+      - name: Install Python dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+      
+      # --- Credentials ---
+      - name: Configure YouTube credentials
+        if: ${{ secrets.YOUTUBE_CREDENTIALS != '' }}
+        run: |
+          echo "${{ secrets.YOUTUBE_CREDENTIALS }}" > youtube_credentials.json
+      
+      - name: Configure Google Drive credentials
+        if: ${{ secrets.GOOGLE_DRIVE_CREDENTIALS != '' }}
+        run: |
+          echo "${{ secrets.GOOGLE_DRIVE_CREDENTIALS }}" > google_drive_credentials.json
+      
+      - name: Restore YouTube token
+        if: ${{ secrets.YOUTUBE_TOKEN != '' }}
+        run: |
+          echo "${{ secrets.YOUTUBE_TOKEN }}" | base64 -d > youtube_token.pickle
+      
+      - name: Restore Drive token
+        if: ${{ secrets.GOOGLE_DRIVE_TOKEN != '' }}
+        run: |
+          echo "${{ secrets.GOOGLE_DRIVE_TOKEN }}" | base64 -d > google_drive_token.pickle
+      
+      - name: Set environment variables
+        run: |
+          echo "INSTAGRAM_IG_USER_ID=${{ secrets.INSTAGRAM_IG_USER_ID }}" >> $GITHUB_ENV
+          echo "FACEBOOK_PAGE_ID=${{ secrets.FACEBOOK_PAGE_ID }}" >> $GITHUB_ENV
+      
+      # --- Run Automation ---
+      - name: Run Daily Automation
+        id: automation
+        run: |
+          python daily_automation.py
+      
+      # --- Save Tokens (for next run) ---
+      - name: Save YouTube token
+        if: ${{ always() && hashFiles('youtube_token.pickle') != '' }}
+        run: |
+          base64 -w 0 youtube_token.pickle > token_b64.txt
+          echo "YOUTUBE_TOKEN=$(cat token_b64.txt)" >> $GITHUB_OUTPUT
+      
+      - name: Save Drive token
+        if: ${{ always() && hashFiles('google_drive_token.pickle') != '' }}
+        run: |
+          base64 -w 0 google_drive_token.pickle > token_b64.txt
+          echo "GOOGLE_DRIVE_TOKEN=$(cat token_b64.txt)" >> $GITHUB_OUTPUT
+      
+      # --- Upload Artifacts (videos, thumbnails, logs) ---
+      - name: Upload daily content as artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: daily-content-${{ github.run_date }}
+          path: |
+            daily_content/
+            output/
+            batch_output/
+          retention-days: 30
+          compression-level: 6
+      
+      # --- Update Secrets (requires PAT with repo admin) ---
+      # Note: GitHub Actions cannot update repository secrets directly
+      # Tokens must be manually updated or use a separate token rotation workflow
+      - name: Token rotation notice
+        if: always()
+        run: |
+          echo "⚠️ IMPORTANT: If tokens were refreshed, update these GitHub Secrets manually:"
+          echo "  - YOUTUBE_TOKEN (base64 encoded)"
+          echo "  - GOOGLE_DRIVE_TOKEN (base64 encoded)"
+          echo ""
+          echo "Run locally to get new tokens:"
+          echo "  base64 -w 0 youtube_token.pickle"
+          echo "  base64 -w 0 google_drive_token.pickle"
+
+      # --- Status Report ---
+      - name: Post status summary
+        if: always()
+        run: |
+          echo "## 📊 Daily Automation Report" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "**Date:** $(date -u +'%Y-%m-%d %H:%M UTC')" >> $GITHUB_STEP_SUMMARY
+          echo "**Run ID:** ${{ github.run_id }}" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          
+          if [ -f daily_content/automation.log ]; then
+            echo "### Recent Logs" >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+            tail -20 daily_content/automation.log >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          fi
+          
+          if [ -f daily_content/automation_state.json ]; then
+            echo "### State" >> $GITHUB_STEP_SUMMARY
+            echo '```json' >> $GITHUB_STEP_SUMMARY
+            cat daily_content/automation_state.json >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          fi
