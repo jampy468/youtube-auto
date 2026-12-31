@@ -1,7 +1,32 @@
 {
-  "last_run": null,
-  "day_count": 0,
-  "used_titles": [],
-  "videos_created": [],
-  "uploads": {}
+  "last_run": "2026-12-31",
+  "day_count": 1,
+  "used_titles": [
+    "Stop Doing Manual Work: AI Automation Guide 2026"
+  ],
+  "videos_created": [
+    {
+      "id": "daily_20261231",
+      "title": "Stop Doing Manual Work: AI Automation Guide 2026",
+      "theme": "ai_productivity",
+      "hook": "3 TOOLS",
+      "origin": "base",
+      "youtube_id": "2HiB9iASau4",
+      "date": "2026-12-31",
+      "video": "/home/runner/work/youtube-auto/youtube-auto/daily_content/videos/daily_20261231.mp4",
+      "thumbnail": "/home/runner/work/youtube-auto/youtube-auto/daily_content/thumbnails/daily_20261231.png",
+      "youtube_uploaded": true,
+      "instagram_uploaded": false,
+      "facebook_uploaded": false
+    }
+  ],
+  "uploads": {
+    "daily_20261231": {
+      "youtube": true,
+      "youtube_id": "2HiB9iASau4",
+      "instagram": false,
+      "facebook": false,
+      "timestamp": "2026-12-31T23:49:42.540629"
+    }
+  }
 }
