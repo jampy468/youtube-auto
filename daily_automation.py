@@ -378,97 +378,38 @@ def upload_youtube(video_file, thumbnail_file, metadata):
         log(f"[FAIL] YouTube upload failed: {str(e)[:200]}")
         return False, "", str(e)[:200]
 
-def upload_instagram_reel(video_file, caption):
-    """Upload to Instagram Reels via Composio with hosted video URL."""
+def upload_instagram_reel(video_url, caption):
+    """Post a Reel to Instagram via direct Graph API."""
     log("[IG] Uploading to Instagram Reels...")
-    
+    ig_id = os.environ.get("INSTAGRAM_IG_USER_ID", "")
+    if not ig_id:
+        log("[WARN] INSTAGRAM_IG_USER_ID not set - skipping Instagram")
+        return False
     try:
-        # First upload video to Google Drive for hosting
-        from drive_uploader import upload_video_to_drive
-        drive_result = upload_video_to_drive(video_file)
-        video_url = drive_result['direct_download']
-        log(f"[OK] Video hosted on Google Drive: {video_url[:60]}...")
-        
-        # Get Instagram Business account ID from Composio connections
-        # This would need to be configured - for now save for manual post
-        log("[INFO] Instagram Reel prepared with hosted URL - manual post via Composio needed")
-        
-        # Try to post via Composio if ig_user_id is available
-        payload = {
-            "ig_user_id": os.environ.get("INSTAGRAM_IG_USER_ID", ""),
-            "video_url": video_url,
-            "caption": caption,
-            "media_type": "REELS"
-        }
-        
-        if payload["ig_user_id"]:
-            temp_path = BASE_DIR / "temp_ig_payload.json"
-            with open(temp_path, 'w') as f:
-                json.dump(payload, f)
-            try:
-                cmd = f'composio execute INSTAGRAM_POST_IG_USER_MEDIA -d @"{temp_path}"'
-                success, out, err = run_composio(cmd, timeout=300)
-                if success:
-                    log("[OK] Instagram Reel posted!")
-                    return True, out, ""
-                else:
-                    log(f"[INFO] Instagram post failed: {err[:150]}")
-            finally:
-                try:
-                    temp_path.unlink()
-                except:
-                    pass
-        
-        return False, json.dumps({'video_url': video_url, 'caption': caption}), "Hosted on Google Drive"
+        from social_uploader import post_instagram_reel
+        result = post_instagram_reel(ig_id, video_url, caption)
+        log(f"[OK] Instagram Reel posted! ID: {result.get('id')}")
+        return True
     except Exception as e:
-        log(f"[WARN] Instagram upload prep failed: {e}")
-        return False, "", str(e)
+        log(f"[FAIL] Instagram post failed: {str(e)[:200]}")
+        return False
 
-def upload_facebook_reel(video_file, caption):
-    """Upload to Facebook Reels via Composio with hosted video URL."""
+
+def upload_facebook_reel(video_url, caption):
+    """Post a Reel to Facebook Page via direct Graph API."""
     log("[FB] Uploading to Facebook Reels...")
-    
+    page_id = os.environ.get("FACEBOOK_PAGE_ID", "")
+    if not page_id:
+        log("[WARN] FACEBOOK_PAGE_ID not set - skipping Facebook")
+        return False
     try:
-        # First upload video to Google Drive for hosting
-        from drive_uploader import upload_video_to_drive
-        drive_result = upload_video_to_drive(video_file)
-        video_url = drive_result['direct_download']
-        log(f"[OK] Video hosted on Google Drive: {video_url[:60]}...")
-        
-        # Try Composio Facebook video post
-        page_id = os.environ.get("FACEBOOK_PAGE_ID", "")
-        payload = {
-            "page_id": page_id,
-            "file_url": video_url,
-            "published": True
-        }
-        
-        if not page_id:
-            log("[WARN] FACEBOOK_PAGE_ID not set - cannot auto-post")
-            return False, json.dumps({'video_url': video_url, 'caption': caption}), "Missing page_id"
-        
-        temp_path = BASE_DIR / "temp_fb_payload.json"
-        with open(temp_path, 'w') as f:
-            json.dump(payload, f)
-        
-        try:
-            cmd = f'composio execute FACEBOOK_CREATE_VIDEO_POST -d @"{temp_path}"'
-            success, out, err = run_composio(cmd, timeout=300)
-            if success:
-                log("[OK] Facebook Reel published!")
-                return True, out, ""
-            else:
-                log(f"[INFO] Facebook post failed: {err[:150]}")
-        finally:
-            try:
-                temp_path.unlink()
-            except:
-                pass
-        
-        return False, json.dumps({'video_url': video_url, 'caption': caption}), "Hosted on Google Drive"
+        from social_uploader import post_facebook_reel
+        result = post_facebook_reel(page_id, video_url, caption)
+        log(f"[OK] Facebook Reel published! ID: {result.get('id')}")
+        return True
     except Exception as e:
-        log(f"[WARN] Facebook upload prep failed: {e}")
-        return False, "", str(e)
+        log(f"[FAIL] Facebook post failed: {str(e)[:200]}")
+        return False
 
 # ============================================================
 # MAIN DAILY AUTOMATION
@@ -526,10 +467,28 @@ async def run_daily_automation():
     ig_caption = f"{title}\n\nAI automation daily tip! [BOT]\n\nFollow for daily AI tools! [GO]\n\n#AI #Automation #Productivity #Tech2026 #AITools"
     fb_caption = f"{title}\n\nDaily AI automation tip. The tools are free, the time saved is real. [IDEA]\n\n#AI #Automation #Productivity"
     
-    # Save captions for manual upload
+    # Save captions for reference
     captions_path = META_DIR / f"{video_id}_captions.json"
     with open(captions_path, "w") as f:
         json.dump({"instagram": ig_caption, "facebook": fb_caption}, f, indent=2)
+    
+    # Host video on Google Drive once, then post to Instagram + Facebook
+    ig_success = False
+    fb_success = False
+    drive_url = None
+    try:
+        from drive_uploader import upload_video_to_drive
+        drive_result = upload_video_to_drive(video_path)
+        drive_url = drive_result['direct_download']
+        log(f"[OK] Video hosted on Google Drive: {drive_url[:60]}...")
+    except Exception as e:
+        log(f"[WARN] Google Drive hosting failed: {str(e)[:150]}")
+    
+    if drive_url:
+        ig_success = upload_instagram_reel(drive_url, ig_caption)
+        fb_success = upload_facebook_reel(drive_url, fb_caption)
+    else:
+        log("[WARN] Skipping Instagram/Facebook - no hosted video URL")
     
     # Update state
     state["last_run"] = today
@@ -541,11 +500,13 @@ async def run_daily_automation():
         "video": str(video_path),
         "thumbnail": str(thumb_path),
         "youtube_uploaded": yt_success,
+        "instagram_uploaded": ig_success,
+        "facebook_uploaded": fb_success,
     })
     state["uploads"][video_id] = {
         "youtube": yt_success,
-        "instagram": False,
-        "facebook": False,
+        "instagram": ig_success,
+        "facebook": fb_success,
         "timestamp": datetime.now().isoformat()
     }
     save_state(state)
@@ -558,11 +519,8 @@ async def run_daily_automation():
     log(f"[LOG] Meta: {meta_path}")
     log(f"[LOG] Captions: {captions_path}")
     log(f"[CLOUD] YouTube: {'[OK]' if yt_success else '[FAIL]'}")
-    log("")
-    log("[LIST] MANUAL STEPS NEEDED:")
-    log("  1. Upload video to Instagram Reels (use batch_output or daily_content)")
-    log("  2. Upload video to Facebook Reels")
-    log("  3. Copy captions from metadata file")
+    log(f"[CLOUD] Instagram: {'[OK]' if ig_success else '[FAIL]'}")
+    log(f"[CLOUD] Facebook: {'[OK]' if fb_success else '[FAIL]'}")
     log("")
 
 if __name__ == "__main__":

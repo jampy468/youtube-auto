@@ -71,6 +71,7 @@ jobs:
         run: |
           echo "INSTAGRAM_IG_USER_ID=${{ secrets.INSTAGRAM_IG_USER_ID }}" >> $GITHUB_ENV
           echo "FACEBOOK_PAGE_ID=${{ secrets.FACEBOOK_PAGE_ID }}" >> $GITHUB_ENV
+          echo "FB_PAGE_ACCESS_TOKEN=${{ secrets.FB_PAGE_ACCESS_TOKEN }}" >> $GITHUB_ENV
       
       # --- Run Automation ---
       - name: Run Daily Automation

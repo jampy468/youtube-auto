@@ -5,8 +5,8 @@ google-api-python-client==2.204.1
 google-auth-oauthlib==1.6.0
 google-auth-httplib2==0.4.4
 
-# Optional: for Composio integration
-# composio-core==0.9.0
+# Direct Graph API uploads (Instagram/Facebook Reels)
+requests==2.32.3
 
 # For scheduling (if using cron inside container)
 # python-crontab==3.0.1
