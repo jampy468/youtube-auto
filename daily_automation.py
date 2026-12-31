@@ -15,7 +15,7 @@ import textwrap
 import random
 from datetime import datetime, timedelta, time as dt_time
 from pathlib import Path
-import edge_tts
+from gtts import gTTS
 from PIL import Image, ImageDraw, ImageFont, ImageFilter, ImageEnhance
 import hashlib
 
@@ -311,16 +311,17 @@ def make_slide(title, subtitle, path):
         d.text(((W - sw) / 2, 540), subtitle, font=f_sub, fill=(180, 220, 240))
     img.save(path)
 
-async def synth(text, path, voice="en-US-GuyNeural", retries=5):
+def synth(text, path, lang="en", retries=3):
+    """Generate speech using gTTS (Google Text-to-Speech)."""
     for attempt in range(retries):
         try:
-            comm = edge_tts.Communicate(text, voice)
-            await comm.save(path)
+            tts = gTTS(text=text, lang=lang, slow=False)
+            tts.save(str(path))
             return
         except Exception as e:
             if attempt == retries - 1:
                 raise
-            await asyncio.sleep(2 * (attempt + 1))
+            time.sleep(2 * (attempt + 1))
 
 async def generate_video(video_id, scenes, output_path):
     v_assets = BASE_DIR / "daily_assets" / video_id
@@ -331,7 +332,7 @@ async def generate_video(video_id, scenes, output_path):
         audio_path = v_assets / f"voice_{i:02d}.mp3"
         make_slide(title, subtitle, slide_path)
         if not (audio_path.exists() and audio_path.stat().st_size > 1000):
-            await synth(narration, audio_path)
+            synth(narration, audio_path)
         seg_path = v_assets / f"seg_{i:02d}.mp4"
         subprocess.run([
             "ffmpeg", "-y", "-loop", "1", "-i", str(slide_path), "-i", str(audio_path),

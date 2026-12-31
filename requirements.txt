@@ -1,5 +1,5 @@
 # Core dependencies
-edge-tts==6.1.10
+gTTS==2.5.1
 Pillow==10.4.0
 google-api-python-client==2.204.1
 google-auth-oauthlib==1.6.0
