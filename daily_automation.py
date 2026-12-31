@@ -41,10 +41,72 @@ for d in [VIDEOS_DIR, THUMBS_DIR, META_DIR]:
 
 W, H = 1920, 1080
 TW_W, TW_H = 1280, 720
-FONT_BOLD = "C:/Windows/Fonts/segoeuib.ttf"
-FONT_REG = "C:/Windows/Fonts/segoeui.ttf"
-FONT_THUMB = "C:/Windows/Fonts/impact.ttf"
-FONT_THUMB2 = "C:/Windows/Fonts/arialbd.ttf"
+
+def find_font(names):
+    """Find first available font from a list of names across platforms."""
+    import platform
+    system = platform.system().lower()
+    
+    # Common font directories by platform
+    if system == "windows":
+        font_dirs = [
+            "C:/Windows/Fonts",
+            os.path.expanduser("~/.local/share/fonts"),
+        ]
+    elif system == "darwin":
+        font_dirs = [
+            "/System/Library/Fonts",
+            "/Library/Fonts",
+            os.path.expanduser("~/Library/Fonts"),
+        ]
+    else:  # Linux
+        font_dirs = [
+            "/usr/share/fonts",
+            "/usr/local/share/fonts",
+            os.path.expanduser("~/.fonts"),
+            os.path.expanduser("~/.local/share/fonts"),
+        ]
+    
+    # Extensions to try
+    extensions = [".ttf", ".TTF", ".otf", ".OTF"]
+    
+    for font_dir in font_dirs:
+        if not os.path.exists(font_dir):
+            continue
+        for root, _, files in os.walk(font_dir):
+            for f in files:
+                fname_lower = f.lower()
+                for name in names:
+                    if name.lower() in fname_lower:
+                        for ext in extensions:
+                            if fname_lower.endswith(ext):
+                                return os.path.join(root, f)
+    return None
+
+# Font fallbacks: preferred -> alternatives -> generic
+FONT_BOLD = find_font(["segoeui-b", "segoeuib", "dejavusans-bold", "liberationsans-bold", "notosans-bold", "arialbd", "arial-bold"])
+FONT_REG = find_font(["segoeui", "dejavusans", "liberationsans", "notosans", "arial"])
+FONT_THUMB = find_font(["impact", "dejavusans-bold", "liberationsans-bold", "notosans-bold", "arialbd", "arial-bold"])
+FONT_THUMB2 = find_font(["arialbd", "arial-bold", "dejavusans-bold", "liberationsans-bold", "notosans-bold"])
+
+# Ultimate fallback to PIL default
+if not FONT_BOLD:
+    FONT_BOLD = None
+if not FONT_REG:
+    FONT_REG = None
+if not FONT_THUMB:
+    FONT_THUMB = None
+if not FONT_THUMB2:
+    FONT_THUMB2 = None
+
+def load_font(path, size):
+    """Load font with fallback to PIL default."""
+    try:
+        if path:
+            return ImageFont.truetype(path, size)
+    except Exception:
+        pass
+    return ImageFont.load_default()
 
 # ============================================================
 # DAILY CONTENT TEMPLATES (rotating topics)
@@ -237,8 +299,8 @@ def make_slide(title, subtitle, path):
         t = t * t * (3 - 2 * t)
         d.line([(0, y), (W, y)], fill=(int(15 + 30 * t), int(18 + 25 * t), int(35 + 80 * t)))
     d.rectangle([W // 2 - 100, 320, W // 2 + 100, 330], fill=(0, 220, 180))
-    f_title = ImageFont.truetype(FONT_BOLD, 100)
-    f_sub = ImageFont.truetype(FONT_REG, 48)
+    f_title = load_font(FONT_BOLD, 100)
+    f_sub = load_font(FONT_REG, 48)
     tw = d.textlength(title, font=f_title)
     d.text(((W - tw) / 2, 380), title, font=f_title, fill=(255, 255, 255))
     sw = d.textlength(subtitle, font=f_sub)
@@ -314,8 +376,8 @@ def create_thumbnail(video_id, title, hook, palette_name, output_path):
                 img.putpixel((x, y), tuple(int(c * factor) for c in px))
     
     draw = ImageDraw.Draw(img)
-    f_main = ImageFont.truetype(FONT_THUMB, 110)
-    f_sub = ImageFont.truetype(FONT_THUMB2, 55)
+    f_main = load_font(FONT_THUMB, 110)
+    f_sub = load_font(FONT_THUMB2, 55)
     
     # Hook text (big)
     draw.text((60, 180), hook, font=f_main, fill=palette["accent2"])
