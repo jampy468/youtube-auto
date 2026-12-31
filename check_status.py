@@ -5,7 +5,7 @@ from pathlib import Path
 from datetime import datetime, timedelta
 
 BASE_DIR = Path(__file__).parent
-STATE_FILE = BASE_DIR / "daily_content" / "automation_state.json"
+STATE_FILE = BASE_DIR / "knowledge" / "state.json"
 LOG_FILE = BASE_DIR / "daily_content" / "automation.log"
 VIDEOS_DIR = BASE_DIR / "daily_content" / "videos"
 

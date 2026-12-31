@@ -29,7 +29,7 @@ EVOLVED_FILE = KNOWLEDGE_DIR / "evolved_topics.json"
 LOG_FILE = KNOWLEDGE_DIR / "evolution_log.md"
 
 MAX_VARIANTS_PER_THEME = 2
-GEMINI_MODEL = os.environ.get("GEMINI_MODEL", "gemini-flash-latest")
+GEMINI_MODEL = os.environ.get("GEMINI_MODEL") or "gemini-flash-latest"
 
 # Hook formulas (Kallaway-style, adapted from viral-hook-generator)
 TITLE_FORMULAS = [
