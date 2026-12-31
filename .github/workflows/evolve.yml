@@ -1,0 +1,74 @@
+# ============================================================
+# WEEKLY SELF-EVOLUTION
+# Scores themes from YouTube stats, mutates the topic library,
+# and commits evolved_topics.json + evolution_log.md back to the repo.
+# ============================================================
+name: Weekly Self-Evolution
+
+on:
+  schedule:
+    # Runs weekly on Sunday at 4:00 AM UTC
+    - cron: '0 4 * * 0'
+  workflow_dispatch:
+
+jobs:
+  evolve:
+    name: Evolve Content Strategy
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    permissions:
+      contents: write
+
+    env:
+      GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          cache: 'pip'
+
+      - name: Install Python dependencies
+        run: |
+          pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Configure YouTube credentials (optional, for stats)
+        env:
+          YT_CRED: ${{ secrets.YOUTUBE_CREDENTIALS }}
+          YT_TOKEN: ${{ secrets.YOUTUBE_TOKEN }}
+        run: |
+          if [ -n "$YT_CRED" ]; then printf '%s' "$YT_CRED" > youtube_credentials.json; fi
+          if [ -n "$YT_TOKEN" ]; then printf '%s' "$YT_TOKEN" | base64 -d > youtube_token.pickle; fi
+
+      - name: Run evolution
+        run: python evolve.py
+
+      - name: Commit evolved strategy
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add knowledge/
+          if git diff --cached --quiet; then
+            echo "No evolution changes to commit"
+          else
+            git commit -m "chore: evolve content strategy [skip ci]"
+            git pull --rebase --autostash origin main || true
+            git push
+          fi
+
+      - name: Post evolution summary
+        if: always()
+        run: |
+          echo "## Weekly Self-Evolution" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          if [ -f knowledge/evolution_log.md ]; then
+            echo '```markdown' >> $GITHUB_STEP_SUMMARY
+            tail -25 knowledge/evolution_log.md >> $GITHUB_STEP_SUMMARY
+            echo '```' >> $GITHUB_STEP_SUMMARY
+          fi

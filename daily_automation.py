@@ -24,7 +24,9 @@ CONTENT_DIR = BASE_DIR / "daily_content"
 VIDEOS_DIR = CONTENT_DIR / "videos"
 THUMBS_DIR = CONTENT_DIR / "thumbnails"
 META_DIR = CONTENT_DIR / "metadata"
-STATE_FILE = CONTENT_DIR / "automation_state.json"
+KNOWLEDGE_DIR = BASE_DIR / "knowledge"
+STATE_FILE = KNOWLEDGE_DIR / "state.json"
+EVOLVED_FILE = KNOWLEDGE_DIR / "evolved_topics.json"
 LOG_FILE = CONTENT_DIR / "automation.log"
 
 # Load .env file if exists
@@ -36,7 +38,7 @@ if ENV_FILE.exists():
             key, value = line.split("=", 1)
             os.environ[key.strip()] = value.strip()
 
-for d in [VIDEOS_DIR, THUMBS_DIR, META_DIR]:
+for d in [VIDEOS_DIR, THUMBS_DIR, META_DIR, KNOWLEDGE_DIR]:
     d.mkdir(parents=True, exist_ok=True)
 
 W, H = 1920, 1080
@@ -235,13 +237,29 @@ PALETTES = {
 # ============================================================
 def load_state():
     if STATE_FILE.exists():
-        with open(STATE_FILE) as f:
-            return json.load(f)
-    return {"last_run": None, "videos_created": [], "uploads": {}, "day_count": 0}
+        with open(STATE_FILE, encoding="utf-8") as f:
+            state = json.load(f)
+        state.setdefault("used_titles", [])
+        return state
+    return {"last_run": None, "videos_created": [], "uploads": {}, "day_count": 0, "used_titles": []}
 
 def save_state(state):
-    with open(STATE_FILE, "w") as f:
+    with open(STATE_FILE, "w", encoding="utf-8") as f:
         json.dump(state, f, indent=2)
+
+def load_evolved_topics():
+    """Load variants produced by evolve.py (validated, empty on any problem)."""
+    if not EVOLVED_FILE.exists():
+        return []
+    try:
+        data = json.loads(EVOLVED_FILE.read_text(encoding="utf-8"))
+        return [
+            t for t in data.get("topics", [])
+            if t.get("theme") and t.get("titles") and t.get("scenes_template")
+        ]
+    except Exception as e:
+        log(f"[WARN] Could not load evolved topics: {e}")
+        return []
 
 def log(msg):
     timestamp = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
@@ -266,9 +284,12 @@ def log(msg):
 # VIDEO GENERATION
 # ============================================================
 def pick_daily_topic(state):
+    topics = DAILY_TOPICS + load_evolved_topics()
     day = state.get("day_count", 0)
-    topic = DAILY_TOPICS[day % len(DAILY_TOPICS)]
-    title = random.choice(topic["titles"])
+    topic = topics[day % len(topics)]
+    used = set(state.get("used_titles", []))
+    fresh = [t for t in topic["titles"] if t not in used]
+    title = random.choice(fresh or topic["titles"])
     hook = random.choice(topic["hooks"])
     palette = random.choice(list(PALETTES.keys()))
     return topic, title, hook, palette
@@ -524,7 +545,13 @@ async def run_daily_automation():
     
     # Upload to YouTube
     log("[CLOUD] Uploading to YouTube...")
-    yt_success, _, _ = upload_youtube(video_path, thumb_path, metadata)
+    yt_success, yt_output, _ = upload_youtube(video_path, thumb_path, metadata)
+    youtube_id = None
+    if yt_success and yt_output:
+        try:
+            youtube_id = json.loads(yt_output).get("video_id")
+        except Exception:
+            pass
     
     # Prepare Instagram/Facebook captions
     ig_caption = f"{title}\n\nAI automation daily tip! [BOT]\n\nFollow for daily AI tools! [GO]\n\n#AI #Automation #Productivity #Tech2026 #AITools"
@@ -559,6 +586,10 @@ async def run_daily_automation():
     state["videos_created"].append({
         "id": video_id,
         "title": title,
+        "theme": topic["theme"],
+        "hook": hook,
+        "origin": topic.get("origin", "base"),
+        "youtube_id": youtube_id,
         "date": today,
         "video": str(video_path),
         "thumbnail": str(thumb_path),
@@ -568,10 +599,12 @@ async def run_daily_automation():
     })
     state["uploads"][video_id] = {
         "youtube": yt_success,
+        "youtube_id": youtube_id,
         "instagram": ig_success,
         "facebook": fb_success,
         "timestamp": datetime.now().isoformat()
     }
+    state["used_titles"] = (state.get("used_titles", []) + [title])[-30:]
     save_state(state)
     
     log("=" * 60)

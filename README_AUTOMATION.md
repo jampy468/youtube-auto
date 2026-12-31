@@ -166,3 +166,17 @@ When YouTube quota allows or for IG/FB:
 The system runs automatically every day at 2 AM. You'll build a massive content library hands-free while you focus on strategy.
 
 **Next level**: Add the cloud hosting step for full IG/FB automation, then it's 100% hands-off.
+
+## 🧬 Self-Evolution Loop (Weekly)
+
+The pipeline improves itself from real performance data using only free services:
+
+- **Daily:** each run appends `theme`, `title`, `hook`, `youtube_id` to `knowledge/state.json` and commits it back to the repo (the repo is the persistent memory between GitHub runners).
+- **Weekly (Sunday 04:00 UTC or manual):** `.github/workflows/evolve.yml` runs `evolve.py`:
+  - fetches YouTube stats (views/likes/comments) for uploaded videos
+  - ranks themes by engagement
+  - generates fresh title/hook variants from hook formulas (or Gemini if a `GEMINI_API_KEY` secret is added; falls back to heuristics on any error)
+  - writes `knowledge/evolved_topics.json` (max 2 evolved topics per theme) and logs every change in `knowledge/evolution_log.md`
+- **Next daily run** rotates through base + evolved topics and avoids repeating recent titles.
+
+Trigger manually with `gh workflow run evolve.yml` or run `python evolve.py` locally.
