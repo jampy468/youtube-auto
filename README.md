@@ -107,6 +107,8 @@ youtube-auto/
 ├── media_engine.py             # Neural TTS, audio mastering, slides, captions, video, thumbnail
 ├── evolve.py                   # Weekly self-evolution logic (honest title/hook pairs)
 ├── youtube_uploader.py         # YouTube Data API v3 uploader (+ SRT captions track)
+├── channel_branding.py         # One-time channel setup: banner, About, keywords, watermark via API
+├── branding/                   # Generated channel assets (banner_2560x1440, avatar_800, watermark_150)
 ├── drive_uploader.py           # Google Drive hosting (public link for Reels)
 ├── social_uploader.py          # Meta Graph API: Instagram Reels + Facebook Reels
 ├── tests/test_pipeline.py      # Fast unit tests (no network / ffmpeg)
@@ -193,6 +195,7 @@ python -m pytest tests/ -q             # fast unit tests
 - **Content honesty rules:** `is_valid_title()` / `is_valid_hook()` in `content_library.py` enforce length, format, and banned patterns at load time and on every evolved candidate.
 - **Tune evolution:** engagement weights in `score_themes()`, library size via `MAX_VARIANTS_PER_THEME`, formulas in `TITLE_FORMULAS`, prompts in `gemini_variants()`.
 - **Tune media:** voice/rate, mastering filter, slide layout, caption style, and progress bar live in `media_engine.py` (`VOICE`, `AUDIO_FILTER`, `make_slide()`, `write_captions()`).
+- **Channel branding:** `python channel_branding.py --generate-only` rebuilds `branding/` (banner, avatar, watermark); `python channel_branding.py` applies banner, About description, keywords, and watermark to the connected channel via YouTube Data API. The channel **name** and **profile picture** have no Data API support — change them manually in YouTube Studio → Customization using `branding/avatar_800.png` (name: `AI Without Hype`, tagline: `Real tools. Real limits. New video daily.`).
 - **Change schedule:** edit the `cron` entries in `.github/workflows/*.yml`.
 - **Publish schedule:** uploads are scheduled by default (`privacyStatus: "private"` + `publishAt`, which YouTube requires for scheduled publishing). Default slot is 15:00 UTC each day, skipping dates already taken by earlier videos; override with the `YTAUTO_PUBLISH_UTC` env var or repo variable (e.g. `18:00`).
 

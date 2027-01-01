@@ -21,6 +21,7 @@ os.environ.setdefault("YTAUTO_CONTENT_DIR", str(_TMP / "content"))
 os.environ.setdefault("YTAUTO_ASSETS_DIR", str(_TMP / "assets"))
 os.environ.setdefault("YTAUTO_KNOWLEDGE_DIR", str(_TMP / "knowledge"))
 
+import channel_branding as cb  # noqa: E402
 import content_library as cl  # noqa: E402
 import daily_automation as da  # noqa: E402
 import evolve  # noqa: E402
@@ -304,3 +305,21 @@ def test_upload_body_uses_scheduled_publish():
     assert body["status"]["privacyStatus"] == "private"
     plain = yt.build_video_body({"title": "T"})
     assert "publishAt" not in plain["status"]
+
+
+def test_channel_branding_assets_meet_youtube_limits(tmp_path):
+    from PIL import Image
+
+    assets = cb.generate_assets(tmp_path)
+    with Image.open(assets["banner"]) as banner:
+        assert banner.size == (2560, 1440)  # 16:9, >= 2048x1152
+        assert banner.format == "PNG"
+    assert Path(assets["banner"]).stat().st_size <= 6 * 1024 * 1024
+    with Image.open(assets["avatar"]) as avatar:
+        assert avatar.size == (800, 800)
+    with Image.open(assets["watermark"]) as watermark:
+        assert watermark.size == (150, 150)  # within 150..1920 px
+        assert watermark.mode == "RGBA"
+    assert Path(assets["watermark"]).stat().st_size <= 1024 * 1024
+    assert 0 < len(cb.DESCRIPTION) <= 1000
+    assert 0 < len(cb.KEYWORDS) <= 500
