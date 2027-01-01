@@ -14,3 +14,13 @@ Autonomous weekly changes to the content strategy.
 - **ai_research:** +3 titles (AI for Research: Five Tools and a Practical Workflow; Research With AI: Five Tools, Common Mistakes, and Next Steps; How to Research Faster Without Getting Fooled (Honest Guide))
 - **Library:** 5 base + 5 evolved = 10 topics
 
+## 2027-01-01 - evolution v4
+
+- **Theme ranking (YouTube stats):** ai_productivity (0.0 avg), ai_money (0.0 avg)
+- **ai_coding:** +2 titles (How to Code Faster With AI Without Breaking Things (Honest Guide); Coding With AI: Five Tools, Common Mistakes, and Next Steps)
+- **ai_productivity:** +2 titles (AI for Productivity: Five Tools and a Practical Workflow; How to Save Time at Work With AI (Honest Guide))
+- **ai_creative:** +2 titles (How to Create Better Content With AI (Honest Guide); An Honest Look at AI Tools for Creative Work)
+- **ai_money:** +2 titles (AI for Client Services: Five Tools and a Practical Workflow; An Honest Look at AI Tools for Client Services)
+- **ai_research:** +2 titles (An Honest Look at AI Tools for Research; 5 AI Tools for Research: What They Do and Where They Fail)
+- **Library:** 5 base + 5 evolved = 10 topics
+

@@ -1,6 +1,6 @@
 {
-  "version": 3,
-  "updated": "2027-01-01T06:10:50",
+  "version": 4,
+  "updated": "2027-01-01T01:01:35",
   "theme_scores": {
     "ai_productivity": {
       "total": 0,
@@ -9,6 +9,14 @@
       "top_titles": [
         "Stop Doing Manual Work: AI Automation Guide 2026"
       ]
+    },
+    "ai_money": {
+      "total": 0,
+      "videos": 1,
+      "avg_engagement": 0.0,
+      "top_titles": [
+        "5 AI-Assisted Services Real Clients Will Pay For"
+      ]
     }
   },
   "topics": [
@@ -16,105 +24,90 @@
       "theme": "ai_coding",
       "format": 2,
       "titles": [
-        "AI for Coding: Five Tools and a Practical Workflow",
-        "5 AI Tools for Coding: What They Do and Where They Fail",
-        "An Honest Look at AI Tools for Coding"
+        "How to Code Faster With AI Without Breaking Things (Honest Guide)",
+        "Coding With AI: Five Tools, Common Mistakes, and Next Steps"
       ],
       "hooks": [
         "CODE WITH AI",
-        "TEST IT ALL",
-        "5 AI TOOLS"
+        "TEST IT ALL"
       ],
       "origin": "evolved",
       "created": "2027-01-01",
       "formula": [
-        "workflow",
-        "listicle",
-        "honest"
+        "howto",
+        "mistakes"
       ]
     },
     {
       "theme": "ai_creative",
       "format": 2,
       "titles": [
-        "5 AI Tools for Creative Work: What They Do and Where They Fail",
-        "AI for Creative Work: Five Tools and a Practical Workflow",
-        "Creative Work With AI: Five Tools, Common Mistakes, and Next Steps"
+        "How to Create Better Content With AI (Honest Guide)",
+        "An Honest Look at AI Tools for Creative Work"
       ],
       "hooks": [
         "KNOW THE RULES",
-        "CREATE SMARTER",
-        "REAL PROJECTS"
+        "CREATE SMARTER"
       ],
       "origin": "evolved",
       "created": "2027-01-01",
       "formula": [
-        "listicle",
-        "workflow",
-        "mistakes"
+        "howto",
+        "honest"
       ]
     },
     {
       "theme": "ai_money",
       "format": 2,
       "titles": [
-        "How to Offer AI Services to Clients (Honest Guide)",
-        "5 AI Tools for Client Services: What They Do and Where They Fail",
-        "Client Services With AI: Five Tools, Common Mistakes, and Next Steps"
+        "AI for Client Services: Five Tools and a Practical Workflow",
+        "An Honest Look at AI Tools for Client Services"
       ],
       "hooks": [
         "NO HYPE",
-        "HONEST GUIDE",
-        "CLIENT SKILLS"
+        "HONEST GUIDE"
       ],
       "origin": "evolved",
       "created": "2027-01-01",
       "formula": [
-        "howto",
-        "listicle",
-        "mistakes"
+        "workflow",
+        "honest"
       ]
     },
     {
       "theme": "ai_productivity",
       "format": 2,
       "titles": [
-        "5 AI Tools for Productivity: What They Do and Where They Fail",
-        "Productivity With AI: Five Tools, Common Mistakes, and Next Steps",
-        "An Honest Look at AI Tools for Productivity"
+        "AI for Productivity: Five Tools and a Practical Workflow",
+        "How to Save Time at Work With AI (Honest Guide)"
       ],
       "hooks": [
         "SAVE HOURS",
-        "FREE FIRST",
-        "5 AI TOOLS"
+        "FREE FIRST"
       ],
       "origin": "evolved",
       "created": "2027-01-01",
       "formula": [
-        "listicle",
-        "mistakes",
-        "honest"
+        "workflow",
+        "howto"
       ]
     },
     {
       "theme": "ai_research",
       "format": 2,
       "titles": [
-        "AI for Research: Five Tools and a Practical Workflow",
-        "Research With AI: Five Tools, Common Mistakes, and Next Steps",
-        "How to Research Faster Without Getting Fooled (Honest Guide)"
+        "An Honest Look at AI Tools for Research",
+        "5 AI Tools for Research: What They Do and Where They Fail"
       ],
       "hooks": [
         "VERIFY SOURCES",
-        "FACTS FIRST",
-        "5 AI TOOLS"
+        "FACTS FIRST"
       ],
       "origin": "evolved",
       "created": "2027-01-01",
       "formula": [
-        "workflow",
-        "mistakes",
-        "howto"
+        "honest",
+        "listicle"
       ]
     }
   ]
