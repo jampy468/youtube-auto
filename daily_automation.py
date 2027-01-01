@@ -7,14 +7,15 @@ Daily automation pipeline.
 3. Synthesize neural voice (edge-tts, gTTS fallback), master audio, render animated
    designed slides, burn captions and a progress bar into a 1280x720 MP4.
 4. Make an honest 1280x720 thumbnail and chaptered metadata.
-5. Upload to YouTube (private by default), host on Drive for Instagram/Facebook
+5. Upload to YouTube scheduled for a future publish time (private + publishAt;
+   YouTube publishes it automatically), host on Drive for Instagram/Facebook
    Reels, and persist run state in knowledge/state.json.
 """
 import asyncio
 import json
 import os
 import shutil
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 BASE_DIR = Path(__file__).parent
@@ -36,6 +37,42 @@ EVOLVED_FILE = KNOWLEDGE_DIR / "evolved_topics.json"
 LOG_FILE = CONTENT_DIR / "automation.log"
 DRY_RUN = os.environ.get("YTAUTO_DRY_RUN", "").strip().lower() in {"1", "true", "yes"}
 FORCE = os.environ.get("YTAUTO_FORCE", "").strip().lower() in {"1", "true", "yes"}
+DEFAULT_PUBLISH_UTC = "15:00"
+
+
+def _parse_publish_utc(value):
+    try:
+        hh, mm = (int(part) for part in str(value).strip().split(":"))
+        if 0 <= hh < 24 and 0 <= mm < 60:
+            return hh, mm
+    except (TypeError, ValueError):
+        pass
+    hh, mm = DEFAULT_PUBLISH_UTC.split(":")
+    return int(hh), int(mm)
+
+
+def next_publish_at(now=None, taken=(), publish_utc=None):
+    """Next UTC daily publish slot (RFC 3339) at least 1 hour away, skipping taken dates."""
+    now = now or datetime.now(timezone.utc)
+    if now.tzinfo is None:
+        now = now.replace(tzinfo=timezone.utc)
+    raw = os.environ.get("YTAUTO_PUBLISH_UTC", DEFAULT_PUBLISH_UTC) if publish_utc is None else publish_utc
+    hh, mm = _parse_publish_utc(raw)
+    candidate = now.astimezone(timezone.utc).replace(hour=hh, minute=mm, second=0, microsecond=0)
+    if candidate <= now.astimezone(timezone.utc) + timedelta(minutes=60):
+        candidate += timedelta(days=1)
+    taken_dates = {str(t)[:10] for t in taken if t}
+    while candidate.date().isoformat() in taken_dates:
+        candidate += timedelta(days=1)
+    return candidate.strftime("%Y-%m-%dT%H:%M:%SZ")
+
+
+def future_publish_dates(state, now=None):
+    now_s = (now or datetime.now(timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    return [
+        v.get("publish_at") for v in state.get("videos_created", [])
+        if v.get("publish_at") and v["publish_at"] > now_s
+    ]
 
 # Load .env file if exists
 ENV_FILE = BASE_DIR / ".env"
@@ -183,7 +220,8 @@ def pick_daily_topic(state):
 # ============================================================
 # METADATA
 # ============================================================
-def generate_metadata(title, theme, hook, scenes, timings):
+def generate_metadata(title, theme, hook, scenes, timings, publish_at=None):
+    publish_at = publish_at or next_publish_at()
     seo = THEME_SEO.get(theme["theme"], DEFAULT_SEO)
     spans = chapter_spans(scenes, timings)
     tool_names = [s["title"] for s in scenes if s.get("kind") == "tool_intro"]
@@ -215,6 +253,7 @@ def generate_metadata(title, theme, hook, scenes, timings):
         "tags": tags,
         "categoryId": "28",
         "privacyStatus": "private",
+        "publishAt": publish_at,
         "chapters": chapters,
         "theme": theme["theme"],
         "hook": hook,
@@ -338,7 +377,9 @@ async def run_daily_automation():
     media_engine.create_thumbnail(title, hook, theme["theme"], thumb_path)
     log(f"[OK] Thumbnail: {thumb_path}")
 
-    metadata = generate_metadata(title, theme, hook, scenes, result["timings"])
+    publish_at = next_publish_at(taken=future_publish_dates(state))
+    metadata = generate_metadata(title, theme, hook, scenes, result["timings"], publish_at=publish_at)
+    log(f"[SCHEDULE] YouTube publish time: {publish_at}")
     with open(meta_path, "w", encoding="utf-8") as f:
         json.dump(metadata, f, indent=2)
     log(f"[OK] Metadata: {meta_path} ({len(metadata['chapters'])} chapters, {len(metadata['tags'])} tags)")
@@ -395,6 +436,7 @@ async def run_daily_automation():
         "thumbnail": str(thumb_path),
         "captions": str(captions_path),
         "youtube_uploaded": yt_success,
+        "publish_at": publish_at if yt_success else None,
         "captions_uploaded": captions_uploaded,
         "instagram_uploaded": ig_success,
         "facebook_uploaded": fb_success,
@@ -402,6 +444,7 @@ async def run_daily_automation():
     state["uploads"][video_id] = {
         "youtube": yt_success,
         "youtube_id": youtube_id,
+        "publish_at": publish_at if yt_success else None,
         "captions": captions_uploaded,
         "instagram": ig_success,
         "facebook": fb_success,

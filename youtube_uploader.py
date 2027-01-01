@@ -71,6 +71,27 @@ def upload_captions(youtube, video_id, captions_file, language='en', name='Engli
     return response.get('id')
 
 
+def build_video_body(metadata):
+    """Build the videos.insert body; publishAt schedules a private upload to go public."""
+    body = {
+        'snippet': {
+            'title': metadata.get('title', 'Untitled'),
+            'description': metadata.get('description', ''),
+            'tags': metadata.get('tags', []),
+            'categoryId': metadata.get('categoryId', '28')
+        },
+        'status': {
+            'privacyStatus': metadata.get('privacyStatus', 'private'),
+            'selfDeclaredMadeForKids': False
+        }
+    }
+    if metadata.get('publishAt'):
+        # YouTube scheduled publishing requires privacyStatus=private + publishAt.
+        body['status']['privacyStatus'] = 'private'
+        body['status']['publishAt'] = metadata['publishAt']
+    return body
+
+
 def upload_video(video_file, metadata, thumbnail_file=None, captions_file=None):
     """
     Upload video to YouTube using Data API v3.
@@ -86,19 +107,7 @@ def upload_video(video_file, metadata, thumbnail_file=None, captions_file=None):
     """
     youtube = get_authenticated_service()
     
-    # Prepare video metadata
-    body = {
-        'snippet': {
-            'title': metadata.get('title', 'Untitled'),
-            'description': metadata.get('description', ''),
-            'tags': metadata.get('tags', []),
-            'categoryId': metadata.get('categoryId', '28')
-        },
-        'status': {
-            'privacyStatus': metadata.get('privacyStatus', 'private'),
-            'selfDeclaredMadeForKids': False
-        }
-    }
+    body = build_video_body(metadata)
     
     # Upload video
     print(f"Uploading video: {metadata.get('title', 'Untitled')[:60]}...")
@@ -125,6 +134,8 @@ def upload_video(video_file, metadata, thumbnail_file=None, captions_file=None):
     video_id = response.get('id')
     print(f"✅ Video uploaded! ID: {video_id}")
     print(f"   URL: https://www.youtube.com/watch?v={video_id}")
+    if metadata.get('publishAt'):
+        print(f"   Scheduled to publish at: {metadata['publishAt']}")
     
     # Upload thumbnail if provided
     if thumbnail_file and Path(thumbnail_file).exists():
@@ -151,7 +162,8 @@ def upload_video(video_file, metadata, thumbnail_file=None, captions_file=None):
     return {
         'video_id': video_id,
         'url': f'https://www.youtube.com/watch?v={video_id}',
-        'status': 'uploaded',
+        'status': 'scheduled' if metadata.get('publishAt') else 'uploaded',
+        'publish_at': metadata.get('publishAt'),
         'captions_uploaded': captions_uploaded,
     }
 

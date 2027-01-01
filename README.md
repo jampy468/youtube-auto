@@ -72,8 +72,8 @@ GitHub Actions — Daily (02:00 UTC)                    GitHub Actions — Weekl
 | 3. Video | edge-tts neural voice (`en-US-AndrewNeural`) with retries and gTTS fallback; per-scene audio joined with natural pauses and mastered (`loudnorm -15 LUFS`, 48 kHz stereo); 1920×1080 designed slides rendered with Pillow and cut into alternating zoompan clips → 1280×720 30 fps H.264/AAC MP4 | `media_engine.py` |
 | 4. Captions | Word-timed captions burned into the video (ASS) plus an English `.srt` uploaded to YouTube; sliding progress bar along the bottom | `media_engine.py` + `youtube_uploader.py` |
 | 5. Thumbnail | 1280×720 PNG with three elements only: topic label, 2–4 word hook (upper area, readable at 168×94), accent bar | `create_thumbnail()` |
-| 6. Metadata | Keyword-led first line, tool list, chapter timestamps, tags (5–10), hashtags (3–5), CTA; category 28 (Science & Technology), `private` | `generate_metadata()` |
-| 7. YouTube | Direct upload via YouTube Data API v3 (OAuth 2.0), SRT captions track, custom thumbnail when the channel is phone-verified | `youtube_uploader.py` |
+| 6. Metadata | Keyword-led first line, tool list, chapter timestamps, tags (5–10), hashtags (3–5), CTA; category 28 (Science & Technology), scheduled publish time (`publishAt`, next free 15:00 UTC slot) | `generate_metadata()` |
+| 7. YouTube | Direct upload via YouTube Data API v3 (OAuth 2.0) as scheduled (`private` + `publishAt`; YouTube makes it public automatically at that time), SRT captions track, custom thumbnail when the channel is phone-verified | `youtube_uploader.py` |
 | 8. Hosting + Reels | Uploads MP4 to Google Drive, makes it link-readable, posts Instagram Reels and Facebook Page Reels | `drive_uploader.py` + `social_uploader.py` |
 | 9. State | Saves `theme`, `title`, `hook`, `origin`, duration, caption count, upload flags to `knowledge/state.json` and commits it | workflow step |
 
@@ -148,6 +148,7 @@ Both workflows request `contents: write` so they can commit `knowledge/` back to
 | `FB_PAGE_ACCESS_TOKEN` | For Reels | Long-lived Facebook Page access token |
 | `GEMINI_API_KEY` | Optional | Free-tier Gemini key for AI-proposed title angles in weekly evolution |
 | `GEMINI_MODEL` (repo variable) | Optional | Override model (default `gemini-flash-latest`) |
+| `YTAUTO_PUBLISH_UTC` (repo variable) | Optional | Daily YouTube publish slot in UTC `HH:MM` (default `15:00`) |
 
 ### 2. Google Cloud (YouTube + Drive)
 
@@ -182,7 +183,7 @@ python check_status.py                 # local status dashboard
 python -m pytest tests/ -q             # fast unit tests
 ```
 
-> Local runs write generated media into git-ignored `daily_content/`; state and evolution files live in `knowledge/` and are tracked. Dry-run overrides: `YTAUTO_DRY_RUN=1`, `YTAUTO_FORCE=1` (ignore the once-per-day guard), plus optional `YTAUTO_CONTENT_DIR`, `YTAUTO_ASSETS_DIR`, `YTAUTO_KNOWLEDGE_DIR`.
+> Local runs write generated media into git-ignored `daily_content/`; state and evolution files live in `knowledge/` and are tracked. Dry-run overrides: `YTAUTO_DRY_RUN=1`, `YTAUTO_FORCE=1` (ignore the once-per-day guard), `YTAUTO_PUBLISH_UTC=HH:MM` (YouTube publish slot, default `15:00` UTC), plus optional `YTAUTO_CONTENT_DIR`, `YTAUTO_ASSETS_DIR`, `YTAUTO_KNOWLEDGE_DIR`.
 
 ---
 
@@ -193,7 +194,7 @@ python -m pytest tests/ -q             # fast unit tests
 - **Tune evolution:** engagement weights in `score_themes()`, library size via `MAX_VARIANTS_PER_THEME`, formulas in `TITLE_FORMULAS`, prompts in `gemini_variants()`.
 - **Tune media:** voice/rate, mastering filter, slide layout, caption style, and progress bar live in `media_engine.py` (`VOICE`, `AUDIO_FILTER`, `make_slide()`, `write_captions()`).
 - **Change schedule:** edit the `cron` entries in `.github/workflows/*.yml`.
-- **Upload visibility:** `generate_metadata()` sets `privacyStatus: "private"` — review in YouTube Studio before publishing.
+- **Publish schedule:** uploads are scheduled by default (`privacyStatus: "private"` + `publishAt`, which YouTube requires for scheduled publishing). Default slot is 15:00 UTC each day, skipping dates already taken by earlier videos; override with the `YTAUTO_PUBLISH_UTC` env var or repo variable (e.g. `18:00`).
 
 ---
 
@@ -220,10 +221,11 @@ The project is maintained by OpenCode using locally installed agent skills. Ever
 - **Voice fallback:** neural TTS uses `edge-tts` (free, no API key); if that endpoint is blocked or fails after retries, the run automatically falls back to gTTS so uploads are never blocked. Check the run log for the chosen engine.
 - **Captions:** burned captions are always in the video; the separate English `.srt` track upload is best-effort and logged — a caption failure does not fail the video upload.
 - **YouTube custom thumbnails** return 403 until the channel is phone-verified: <https://www.youtube.com/verify>. The uploaded video and metadata still go through.
+- **Scheduled publishing:** YouTube requires scheduled videos to be uploaded `private` with `publishAt`; the API publishes them publicly automatically at that timestamp. The uploader uses the next free daily 15:00 UTC slot from `knowledge/state.json`.
 - **Instagram/Facebook Reels** are skipped until **Google Drive API** is enabled in the Google Cloud project.
 - **OAuth tokens in "Testing" apps expire after 7 days** — if uploads fail with `invalid_grant`, re-authenticate locally and update the `*_TOKEN` secrets.
 - **Drive hosting is link-public** (`anyone: reader`) because Meta needs a public video URL; clean up old files periodically if desired.
-- **YouTube uploads are private by default** — a human reviews and publishes, or change `privacyStatus` to `public`.
+- **YouTube uploads are scheduled, not left private:** each video is uploaded with `privacyStatus: "private"` + `publishAt` at the next free daily slot (default 15:00 UTC), and YouTube makes it public automatically at that time. Review in YouTube Studio before the slot if you want to make changes.
 - **No view or income guarantees:** the pipeline improves packaging and consistency from real stats, but YouTube/Instagram/Facebook reach depends on many factors outside this repo. Titles, hooks, and thumbnails are validated to stay truthful rather than chase clicks.
 - **Reels format:** videos are rendered 16:9 (1280×720) for long-form YouTube; Meta accepts 16:9 but crops/letterboxes it. Render a 9:16 variant before treating Reels as a primary channel.
 - **Legacy scripts** (batch builders, Docker/Oracle deployment, Windows Task Scheduler helpers) are kept for reference but are not part of the CI flow.
@@ -238,7 +240,7 @@ The project is maintained by OpenCode using locally installed agent skills. Ever
 | `knowledge/state.json`, `evolved_topics.json`, `evolution_log.md` | GitHub repo | Anyone — includes title/hook strategy, theme scores, video IDs, upload flags |
 | Workflow artifacts (`daily_content/`, `output/`, `batch_output/`) | Actions run artifacts, 30-day retention | Accessible to anyone who can read the repo — treat as public |
 | Workflow logs and job summaries | Actions run page | Anyone |
-| Uploaded YouTube videos | YouTube channel | **Private by default** (`privacyStatus: "private"`) until you publish them |
+| Uploaded YouTube videos | YouTube channel | **Scheduled** — uploaded `private` with `publishAt` at the next free 15:00 UTC slot; YouTube publishes them automatically at that time |
 | Instagram Reels + Facebook Reels | Linked IG account / FB Page | **Public immediately** once Drive hosting succeeds — `social_uploader.py` publishes live, with no draft stage |
 | Hosted MP4 for Reels | Google Drive | **Anyone with the link** (`anyone: reader`) — required so Meta can fetch it; delete old files periodically |
 | Channel / Page identity | YouTube, Instagram, Facebook | Public on every post (account names, captions, hashtags) |
@@ -270,7 +272,7 @@ git ls-files | grep -iE "credential|token|pickle|\.env$"   # only template files
 
 ### Posting safety defaults
 
-- **YouTube is safe by default:** every upload stays `private` until you review it in YouTube Studio and publish/schedule it. Change `privacyStatus` only deliberately.
+- **YouTube is scheduled by default:** uploads go out automatically at the scheduled `publishAt` time (default 15:00 UTC, one per day). Review or edit in YouTube Studio before that time if needed; to hold a video back, clear its schedule there.
 - **Reels are live immediately:** there is no review step for Instagram/Facebook. To test without publishing publicly, leave `GOOGLE_DRIVE_*` unset (Drive failures skip the Reels step) or remove the `INSTAGRAM_IG_USER_ID` / `FACEBOOK_PAGE_ID` secrets.
 - **Content & disclosure rules:** see [Platform content rules](#platform-content-rules) below.
 
@@ -283,7 +285,7 @@ What this channel publishes (AI tools, tutorials, productivity tips with synthet
 | **Format** | 16:9 1280×720 MP4 (6–8 min; ≈8 min when gTTS fallback runs); 1280×720 thumbnail; burned + uploaded captions | MP4 H.264/AAC, 3 s–15 min, ≤300 MB, **9:16 recommended** (16:9 accepted but cropped/letterboxed) | Vertical 9:16 recommended; same Meta rules |
 | **AI disclosure** | Required only for realistic synthetic/altered content — scripts, thumbnails, captions, own-voice TTS are exempt | Meta "AI info" label for photorealistic AI content; never impersonate real people | Same as Instagram |
 | **Monetization / reach** | Original & authentic content only — July 2025 "inauthentic content" policy excludes mass-produced/repetitive uploads | Original, non-watermarked content recommended; recycled content deprioritized | Partner Monetization Policies — original content only |
-| **Default in this repo** | **Private** until you review | **Public immediately** once Drive hosting works | **Public immediately** once Drive hosting works |
+| **Default in this repo** | **Scheduled** (`publishAt`, public automatically at the slot) | **Public immediately** once Drive hosting works | **Public immediately** once Drive hosting works |
 
 - ✅ **Allowed:** AI tool tutorials and comparisons, productivity workflows, original narration, generated slides + synthetic neural voice, free-vs-paid breakdowns, educational tips with honest caveats.
 - 🚫 **Never:** hate/harassment, nudity/sexual content, violence or dangerous acts, self-harm, illegal goods, scams/spam/fake engagement, harmful medical/election misinformation, doxxing or others' private data, copyrighted music/clips, impersonation.
@@ -294,5 +296,4 @@ What this channel publishes (AI tools, tutorials, productivity tips with synthet
 
 - Optional AI key (`GEMINI_API_KEY`) for richer weekly angle generation.
 - Scale engagement scoring to per-title/palette choices (A/B testing).
-- Auto-publish after a review window or on a schedule.
 - Multi-channel forks (one repo per channel, same pipeline).

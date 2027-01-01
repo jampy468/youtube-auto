@@ -96,7 +96,7 @@ YouTube requires creators to disclose realistic (photorealistic) AI-generated or
 - **Original & authentic content:** the July 15, 2025 **"inauthentic content"** update clarified that **repetitive or mass-produced** content is not monetizable. Reused-content reviews still apply to clips/compilations/reactions without meaningful commentary.
 - **Risk for automated uploads:** templated slides with thin narration can be judged inauthentic. Mitigate by:
   - varying topics/formats and adding genuinely useful, accurate information and original commentary,
-  - publishing through the **private review step** instead of auto-publishing,
+  - reviewing each video in YouTube Studio before its scheduled `publishAt` time (uploads are scheduled, not left private),
   - avoiding daily near-identical uploads on the same theme.
 - **Advertiser-friendly guidelines** — profanity, violence, adult themes, and controversial topics can get limited ads even when the video stays up.
 - **YPP entry** also needs subscriber + watch-hour milestones and a clean channel (no active strikes).
@@ -129,7 +129,7 @@ YouTube requires creators to disclose realistic (photorealistic) AI-generated or
 - Mark all content **not made for kids**; do not add child-directed characters, toys, or songs.
 - Keep the channel's audience setting at "not made for kids".
 
-**Before switching a YouTube video from private → public**
+**Before a scheduled YouTube video goes public (review in YouTube Studio before `publishAt`)**
 
 - [ ] Tool names, features, and pricing claims are accurate as of today
 - [ ] Title and thumbnail match the actual video content (no false promises)

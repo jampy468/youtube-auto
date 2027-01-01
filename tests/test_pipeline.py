@@ -8,6 +8,7 @@ import os
 import random
 import sys
 import tempfile
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -25,6 +26,7 @@ import daily_automation as da  # noqa: E402
 import evolve  # noqa: E402
 import media_engine as me  # noqa: E402
 import script_engine as se  # noqa: E402
+import youtube_uploader as yt  # noqa: E402
 
 
 def _fake_timings(scenes, scene_seconds=19.5):
@@ -91,6 +93,8 @@ def test_metadata_is_honest_and_chaptered():
     meta = da.generate_metadata(theme["titles"][0], theme, theme["hooks"][0], scenes, timings)
     assert meta["title"] == theme["titles"][0]
     assert meta["privacyStatus"] == "private"
+    assert meta["publishAt"].endswith("Z")
+    assert meta["publishAt"] > datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     assert meta["hook"] == theme["hooks"][0]
     lines = meta["description"].splitlines()
     assert lines[0] == da.THEME_SEO[theme["theme"]]["lead"]
@@ -270,3 +274,33 @@ def test_slides_and_thumbnails_render_for_every_theme(tmp_path):
         with Image.open(out) as image:
             assert image.size == (1280, 720)
             assert image.convert("RGB").getextrema() != ((0, 0), (0, 0), (0, 0))
+
+
+def test_next_publish_at_rolls_forward_and_skips_taken_dates():
+    now = datetime(2027, 1, 1, 14, 30, tzinfo=timezone.utc)
+    assert da.next_publish_at(now=now, publish_utc="15:00") == "2027-01-02T15:00:00Z"
+    now = datetime(2027, 1, 1, 2, 0, tzinfo=timezone.utc)
+    assert da.next_publish_at(now=now, publish_utc="15:00") == "2027-01-01T15:00:00Z"
+    taken = ["2027-01-01T15:00:00Z", "2027-01-02T15:00:00Z"]
+    assert da.next_publish_at(now=now, taken=taken, publish_utc="15:00") == "2027-01-03T15:00:00Z"
+
+
+def test_future_publish_dates_ignores_past_and_missing():
+    now = datetime(2027, 1, 1, 2, 0, tzinfo=timezone.utc)
+    state = {"videos_created": [
+        {"youtube_id": "a"},
+        {"publish_at": None},
+        {"publish_at": "2026-12-31T15:00:00Z"},
+        {"publish_at": "2027-01-02T15:00:00Z"},
+    ]}
+    assert da.future_publish_dates(state, now=now) == ["2027-01-02T15:00:00Z"]
+
+
+def test_upload_body_uses_scheduled_publish():
+    meta = {"title": "T", "description": "D", "tags": ["a"], "categoryId": "28",
+            "privacyStatus": "public", "publishAt": "2027-01-02T15:00:00Z"}
+    body = yt.build_video_body(meta)
+    assert body["status"]["publishAt"] == "2027-01-02T15:00:00Z"
+    assert body["status"]["privacyStatus"] == "private"
+    plain = yt.build_video_body({"title": "T"})
+    assert "publishAt" not in plain["status"]

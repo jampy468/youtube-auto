@@ -19,7 +19,8 @@
       "thumbnail": "/home/runner/work/youtube-auto/youtube-auto/daily_content/thumbnails/daily_20261231.png",
       "youtube_uploaded": true,
       "instagram_uploaded": false,
-      "facebook_uploaded": false
+      "facebook_uploaded": false,
+      "publish_at": "2027-01-01T15:00:00Z"
     },
     {
       "id": "daily_20270101",
@@ -36,7 +37,8 @@
       "youtube_uploaded": true,
       "captions_uploaded": true,
       "instagram_uploaded": false,
-      "facebook_uploaded": false
+      "facebook_uploaded": false,
+      "publish_at": "2027-01-02T15:00:00Z"
     },
     {
       "id": "daily_20270101",
@@ -53,7 +55,8 @@
       "youtube_uploaded": true,
       "captions_uploaded": true,
       "instagram_uploaded": false,
-      "facebook_uploaded": true
+      "facebook_uploaded": true,
+      "publish_at": "2027-01-03T15:00:00Z"
     }
   ],
   "uploads": {
@@ -62,7 +65,8 @@
       "youtube_id": "2HiB9iASau4",
       "instagram": false,
       "facebook": false,
-      "timestamp": "2026-12-31T23:49:42.540629"
+      "timestamp": "2026-12-31T23:49:42.540629",
+      "publish_at": "2027-01-01T15:00:00Z"
     },
     "daily_20270101": {
       "youtube": true,
@@ -70,7 +74,8 @@
       "captions": true,
       "instagram": false,
       "facebook": true,
-      "timestamp": "2027-01-01T02:54:06.331884"
+      "timestamp": "2027-01-01T02:54:06.331884",
+      "publish_at": "2027-01-03T15:00:00Z"
     }
   }
 }
