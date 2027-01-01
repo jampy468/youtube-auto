@@ -11,7 +11,7 @@ Generate a faceless video, thumbnail, and metadata every day — publish to **Yo
 [![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Cost](https://img.shields.io/badge/cost-%240%2Fmonth-brightgreen)](https://github.com/jampy468/youtube-auto/actions)
 
-[How it works](#how-it-works) · [Self-evolution](#weekly-self-evolution) · [Setup](#setup) · [Configuration](#configuration) · [Public vs. private](#public-vs-private-what-gets-shared-and-what-never-does) · [Status](#current-status--known-limitations)
+[How it works](#how-it-works) · [Self-evolution](#weekly-self-evolution) · [Setup](#setup) · [Configuration](#configuration) · [Public vs. private](#public-vs-private-what-gets-shared-and-what-never-does) · [Platform rules](#platform-content-rules) · [Status](#current-status--known-limitations)
 
 </div>
 
@@ -251,13 +251,27 @@ Rules that keep this true:
 git ls-files | grep -iE "credential|token|pickle|\.env$"   # only template files should appear
 ```
 
-### Content rules before posting publicly
+### Posting safety defaults
 
-- **YouTube is safe by default:** every upload stays `private` until you review title, description, thumbnail, and audio in YouTube Studio and publish/schedule it. Change `privacyStatus` only deliberately.
+- **YouTube is safe by default:** every upload stays `private` until you review it in YouTube Studio and publish/schedule it. Change `privacyStatus` only deliberately.
 - **Reels are live immediately:** there is no review step for Instagram/Facebook. To test without publishing publicly, leave `GOOGLE_DRIVE_*` unset (Drive failures skip the Reels step) or remove the `INSTAGRAM_IG_USER_ID` / `FACEBOOK_PAGE_ID` secrets.
-- **Disclose AI where platforms require it:** videos use synthetic voice (gTTS) and programmatic slides. Follow current YouTube synthetic-content disclosure rules and Meta's AI-content labeling — especially if you later add realistic AI imagery, video, or cloned voices.
-- **Only publish assets you own:** the pipeline currently uses generated gradients, system fonts, and gTTS audio. Avoid copyrighted music/footage, third-party trademarks, or other people's personal data.
-- **Protect monetization and channel standing:** YouTube can limit or demonetize repetitive/bulk low-quality uploads. Keep the private review step, fix tick-mark typos, and don't post the same title/thumbnail on repeat loops.
+- **Content & disclosure rules:** see [Platform content rules](#platform-content-rules) below.
+
+## Platform content rules
+
+What this channel publishes (AI tools, tutorials, productivity tips with synthetic voice + generated slides) is allowed on all three platforms — **if** it stays accurate, original, and within each platform's Community Guidelines. Full guide with sources: [`PLATFORM_CONTENT_RULES.md`](PLATFORM_CONTENT_RULES.md).
+
+| | YouTube | Instagram Reels | Facebook Reels |
+|---|---|---|---|
+| **Format** | 16:9 1920×1080 upload; 1280×720 thumbnail | MP4 H.264/AAC, 3 s–15 min, ≤300 MB, **9:16 recommended** (16:9 accepted but cropped/letterboxed) | Vertical 9:16 recommended; same Meta rules |
+| **AI disclosure** | Required only for realistic synthetic/altered content — scripts, thumbnails, captions, own-voice TTS are exempt | Meta "AI info" label for photorealistic AI content; never impersonate real people | Same as Instagram |
+| **Monetization / reach** | Original & authentic content only — July 2025 "inauthentic content" policy excludes mass-produced/repetitive uploads | Original, non-watermarked content recommended; recycled content deprioritized | Partner Monetization Policies — original content only |
+| **Default in this repo** | **Private** until you review | **Public immediately** once Drive hosting works | **Public immediately** once Drive hosting works |
+
+- ✅ **Allowed:** AI tool tutorials and comparisons, productivity workflows, original narration, generated slides + gTTS voice, free-vs-paid breakdowns, educational tips with honest caveats.
+- 🚫 **Never:** hate/harassment, nudity/sexual content, violence or dangerous acts, self-harm, illegal goods, scams/spam/fake engagement, harmful medical/election misinformation, doxxing or others' private data, copyrighted music/clips, impersonation.
+- ⚠️ **Auto-channel traps:** no guaranteed income or "replaces your job" claims; titles/thumbnails must match the video; verify pricing claims before publishing; avoid repetitive template spam (YouTube "inauthentic content"); mark content **not made for kids**; disclose sponsors/affiliates; render 9:16 before enabling Reels.
+- **Before switching a YouTube video to public:** verify tool names/pricing, check claims + thumbnails, add the AI-assistance note to the description, confirm no copyrighted assets or personal data, confirm "made for kids" is off.
 
 ## Roadmap ideas
 
