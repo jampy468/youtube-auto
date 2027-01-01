@@ -1,6 +1,6 @@
 {
-  "version": 2,
-  "updated": "2026-12-31T23:50:29",
+  "version": 3,
+  "updated": "2027-01-01T06:10:50",
   "theme_scores": {
     "ai_productivity": {
       "total": 0,
@@ -13,323 +13,107 @@
   },
   "topics": [
     {
-      "theme": "ai_money",
-      "titles": [
-        "Why Most AI Side Hustles Advice Is Wrong (Do This Instead)",
-        "6 AI Tools That Feel Like Cheating (2026)",
-        "I Replaced Expensive Freelancers With Free AI Apps"
-      ],
-      "hooks": [
-        "FACELESS",
-        "1 WEEKEND",
-        "FREE",
-        "$10K",
-        "$500/DAY"
-      ],
-      "scenes_template": [
-        [
-          "The Opportunity",
-          "AI income is real in 2026",
-          "People are making thousands with faceless AI content. No face, no voice, just systems. Here's the exact blueprint."
-        ],
-        [
-          "Step 1: Niche Selection",
-          "High CPM, low competition",
-          "Pick niches like AI tools, finance, psychology, or tech education. High ad rates, endless content."
-        ],
-        [
-          "Step 2: Content System",
-          "AI writes, creates, posts",
-          "Use AI for scripts, visuals, voice, and scheduling. The entire pipeline is automated."
-        ],
-        [
-          "Step 3: Monetization",
-          "Ads, affiliates, products",
-          "AdSense pays $10-30 CPM. Add affiliate links and digital products for 5x revenue."
-        ],
-        [
-          "Step 4: Scale",
-          "One channel \u2192 portfolio",
-          "Replicate the system across niches. 5 channels = 5x income with same effort."
-        ],
-        [
-          "Your First $1000",
-          "Start this weekend",
-          "The tools are free. The knowledge is here. Your move. Subscribe for the templates."
-        ]
-      ],
-      "tools_pool": [],
-      "origin": "evolved",
-      "created": "2026-12-31",
-      "formula": [
-        "contrarian",
-        "list",
-        "transformation"
-      ]
-    },
-    {
       "theme": "ai_coding",
+      "format": 2,
       "titles": [
-        "Stop Paying For Junior Dev Salaries - AI Does It Free",
-        "Why Most AI Coding Advice Is Wrong (Do This Instead)",
-        "Ship Apps 10x Faster With These AI Tools (No Experience Needed)"
+        "AI for Coding: Five Tools and a Practical Workflow",
+        "5 AI Tools for Coding: What They Do and Where They Fail",
+        "An Honest Look at AI Tools for Coding"
       ],
       "hooks": [
-        "NO CODE",
-        "PROMPT",
-        "10X",
-        "30 MIN",
-        "REPLACED"
+        "CODE WITH AI",
+        "TEST IT ALL",
+        "5 AI TOOLS"
       ],
-      "scenes_template": [
-        [
-          "The Shift",
-          "Coding changed forever in 2026",
-          "AI doesn't just autocomplete - it architects, tests, deploys. Here's the new stack."
-        ],
-        [
-          "Cursor / Windsurf",
-          "IDE that writes features",
-          "Chat with your codebase. Refactor entire files. Generate tests. It's pair programming on steroids."
-        ],
-        [
-          "v0 / Bolt.new",
-          "UI from text prompts",
-          "Describe an app. Get React code. Deploy to Vercel. Zero setup."
-        ],
-        [
-          "Devin / SWE-agent",
-          "Autonomous software engineer",
-          "Assign a GitHub issue. It writes code, runs tests, opens PR. The first AI dev."
-        ],
-        [
-          "Continue / Codeium",
-          "Free local alternatives",
-          "Run models locally. Private code. No data leaves your machine. Same capabilities."
-        ],
-        [
-          "The New Developer",
-          "Architect, don't just code",
-          "Your value shifts from syntax to systems. Subscribe to stay ahead."
-        ]
-      ],
-      "tools_pool": [],
       "origin": "evolved",
-      "created": "2026-12-31",
+      "created": "2027-01-01",
       "formula": [
-        "warning",
-        "contrarian",
-        "benefit"
+        "workflow",
+        "listicle",
+        "honest"
       ]
     },
     {
       "theme": "ai_creative",
+      "format": 2,
       "titles": [
-        "6 AI Tools That Feel Like Cheating (2026)",
-        "Create Viral Content Free With These AI Tools (No Experience Needed)",
-        "Stop Paying For Design Agencies - AI Does It Free"
+        "5 AI Tools for Creative Work: What They Do and Where They Fail",
+        "AI for Creative Work: Five Tools and a Practical Workflow",
+        "Creative Work With AI: Five Tools, Common Mistakes, and Next Steps"
       ],
       "hooks": [
-        "10 MIN",
-        "VIRAL",
-        "UNLIMITED",
-        "AGENCIES",
-        "100 IN 10"
+        "KNOW THE RULES",
+        "CREATE SMARTER",
+        "REAL PROJECTS"
       ],
-      "scenes_template": [
-        [
-          "The Creative Revolution",
-          "Design and video are now free",
-          "Midjourney, Runway, Sora, Kling - the tools are here. Agencies charging $5K? Do it yourself."
-        ],
-        [
-          "Midjourney v7",
-          "Photorealistic anything",
-          "Prompts that work. Parameters that matter. Style references. Consistent characters."
-        ],
-        [
-          "Runway Gen-3 / Kling",
-          "Video from text or image",
-          "Cinematic shots. Consistent motion. Lip sync. The Hollywood studio in your browser."
-        ],
-        [
-          "ElevenLabs / Suno",
-          "Audio that sounds human",
-          "Voice cloning. Music generation. Sound effects. Studio quality, zero equipment."
-        ],
-        [
-          "The Pipeline",
-          "Idea \u2192 Asset \u2192 Video \u2192 Post",
-          "Automate the whole chain. 100 variations while you sleep. Schedule and forget."
-        ],
-        [
-          "Create at Scale",
-          "Subscribe for templates",
-          "Which tool blows your mind? Comment. Subscribe for the prompt library."
-        ]
-      ],
-      "tools_pool": [],
       "origin": "evolved",
-      "created": "2026-12-31",
+      "created": "2027-01-01",
       "formula": [
-        "list",
-        "benefit",
-        "warning"
+        "listicle",
+        "workflow",
+        "mistakes"
       ]
     },
     {
-      "theme": "ai_research",
+      "theme": "ai_money",
+      "format": 2,
       "titles": [
-        "Why Most AI Research Advice Is Wrong (Do This Instead)",
-        "Stop Paying For Research Assistants - AI Does It Free",
-        "Research 10x Faster With These AI Tools (No Experience Needed)"
+        "How to Offer AI Services to Clients (Honest Guide)",
+        "5 AI Tools for Client Services: What They Do and Where They Fail",
+        "Client Services With AI: Five Tools, Common Mistakes, and Next Steps"
       ],
       "hooks": [
-        "FREE",
-        "10X",
-        "50 PAPERS",
-        "PHD",
-        "OBSOLETE"
+        "NO HYPE",
+        "HONEST GUIDE",
+        "CLIENT SKILLS"
       ],
-      "scenes_template": [
-        [
-          "The Old Way",
-          "Google is slow for deep research",
-          "Clicking links, reading pages, taking notes - hours gone. AI research tools do it in minutes."
-        ],
-        [
-          "Perplexity Deep Research",
-          "PhD answers in 3 minutes",
-          "It reads 50+ sources, cross-references, and writes a cited report. Free tier available."
-        ],
-        [
-          "Consensus",
-          "Scientific truth instantly",
-          "Search 200M papers. Get the actual consensus. No cherry-picking, just evidence."
-        ],
-        [
-          "Elicit",
-          "Automate literature reviews",
-          "Upload a question. Get synthesis tables with findings, methods, and gaps auto-extracted."
-        ],
-        [
-          "NotebookLM",
-          "Your personal research assistant",
-          "Upload PDFs, ask questions, get podcast summaries. Google's secret weapon."
-        ],
-        [
-          "Research Like a Pro",
-          "Subscribe for workflows",
-          "Which tool replaces your research workflow? Comment below. Subscribe for more."
-        ]
-      ],
-      "tools_pool": [],
       "origin": "evolved",
-      "created": "2026-12-31",
+      "created": "2027-01-01",
       "formula": [
-        "contrarian",
-        "warning",
-        "benefit"
+        "howto",
+        "listicle",
+        "mistakes"
       ]
     },
     {
       "theme": "ai_productivity",
+      "format": 2,
       "titles": [
-        "6 AI Tools That Feel Like Cheating (2026)",
-        "Stop Paying For $500/Month - AI Does It Free",
-        "How To Automate Your Workflow In 10 Minutes Using AI"
+        "5 AI Tools for Productivity: What They Do and Where They Fail",
+        "Productivity With AI: Five Tools, Common Mistakes, and Next Steps",
+        "An Honest Look at AI Tools for Productivity"
       ],
       "hooks": [
-        "FREE",
-        "AUTOMATE",
-        "20 HRS",
-        "3 TOOLS",
-        "$500"
-      ],
-      "scenes_template": [
-        [
-          "The Problem",
-          "Manual work wastes your time",
-          "Most people spend hours on tasks AI can do in seconds. Here are the tools that changed everything for me."
-        ],
-        [
-          "Tool 1: {tool1}",
-          "{tool1_desc}",
-          "First: {tool1}. It {tool1_detail}. This alone saves me hours every week."
-        ],
-        [
-          "Tool 2: {tool2}",
-          "{tool2_desc}",
-          "Second: {tool2}. It {tool2_detail}. No more manual work here."
-        ],
-        [
-          "Tool 3: {tool3}",
-          "{tool3_desc}",
-          "Third: {tool3}. It {tool3_detail}. The game changer."
-        ],
-        [
-          "Tool 4: {tool4}",
-          "{tool4_desc}",
-          "Fourth: {tool4}. It {tool4_detail}. You need this."
-        ],
-        [
-          "Tool 5: {tool5}",
-          "{tool5_desc}",
-          "Fifth: {tool5}. It {tool5_detail}. Complete the stack."
-        ],
-        [
-          "Start Automating",
-          "Subscribe for more workflows",
-          "Which tool saves you the most time? Comment below and subscribe for weekly automation tips."
-        ]
-      ],
-      "tools_pool": [
-        [
-          "Motion",
-          "AI calendar that plans your day",
-          "auto-schedules tasks around meetings"
-        ],
-        [
-          "Superhuman",
-          "AI email that writes replies",
-          "drafts responses in your voice"
-        ],
-        [
-          "Notion AI",
-          "Writes, summarizes, organizes",
-          "turns messy notes into structured docs"
-        ],
-        [
-          "Zapier AI",
-          "Connects apps without code",
-          "builds workflows in plain English"
-        ],
-        [
-          "Otter.ai",
-          "Meeting notes automatically",
-          "transcribes and extracts action items"
-        ],
-        [
-          "Perplexity",
-          "Research in seconds",
-          "reads sources and gives cited answers"
-        ],
-        [
-          "Gamma",
-          "Presentations from outlines",
-          "creates slides with design automatically"
-        ],
-        [
-          "Fireflies",
-          "Records and summarizes calls",
-          "never miss a detail again"
-        ]
+        "SAVE HOURS",
+        "FREE FIRST",
+        "5 AI TOOLS"
       ],
       "origin": "evolved",
-      "created": "2026-12-31",
+      "created": "2027-01-01",
       "formula": [
-        "list",
-        "warning",
+        "listicle",
+        "mistakes",
+        "honest"
+      ]
+    },
+    {
+      "theme": "ai_research",
+      "format": 2,
+      "titles": [
+        "AI for Research: Five Tools and a Practical Workflow",
+        "Research With AI: Five Tools, Common Mistakes, and Next Steps",
+        "How to Research Faster Without Getting Fooled (Honest Guide)"
+      ],
+      "hooks": [
+        "VERIFY SOURCES",
+        "FACTS FIRST",
+        "5 AI TOOLS"
+      ],
+      "origin": "evolved",
+      "created": "2027-01-01",
+      "formula": [
+        "workflow",
+        "mistakes",
         "howto"
       ]
     }

@@ -52,7 +52,26 @@ def get_authenticated_service():
     
     return build('youtube', 'v3', credentials=creds)
 
-def upload_video(video_file, metadata, thumbnail_file=None):
+def upload_captions(youtube, video_id, captions_file, language='en', name='English'):
+    """Upload an SRT captions track for a video."""
+    body = {
+        'snippet': {
+            'videoId': video_id,
+            'language': language,
+            'name': name,
+            'isDraft': False,
+        }
+    }
+    media = MediaFileUpload(
+        str(captions_file), mimetype='application/octet-stream', resumable=False
+    )
+    response = youtube.captions().insert(
+        part='snippet', body=body, media_body=media
+    ).execute()
+    return response.get('id')
+
+
+def upload_video(video_file, metadata, thumbnail_file=None, captions_file=None):
     """
     Upload video to YouTube using Data API v3.
     
@@ -60,9 +79,10 @@ def upload_video(video_file, metadata, thumbnail_file=None):
         video_file: Path to video file (MP4)
         metadata: Dict with title, description, tags, categoryId, privacyStatus
         thumbnail_file: Optional path to thumbnail image
+        captions_file: Optional path to SRT captions file
     
     Returns:
-        Dict with video_id, status, url
+        Dict with video_id, status, url, captions_uploaded
     """
     youtube = get_authenticated_service()
     
@@ -118,10 +138,21 @@ def upload_video(video_file, metadata, thumbnail_file=None):
         except HttpError as e:
             print(f"⚠️ Thumbnail upload failed: {e}")
     
+    captions_uploaded = False
+    if captions_file and Path(captions_file).exists():
+        try:
+            print("Uploading captions...")
+            upload_captions(youtube, video_id, captions_file)
+            captions_uploaded = True
+            print("✅ Captions uploaded!")
+        except Exception as e:
+            print(f"⚠️ Captions upload failed: {e}")
+    
     return {
         'video_id': video_id,
         'url': f'https://www.youtube.com/watch?v={video_id}',
-        'status': 'uploaded'
+        'status': 'uploaded',
+        'captions_uploaded': captions_uploaded,
     }
 
 def list_my_videos(max_results=10):

@@ -19,11 +19,12 @@ Generate a faceless video, thumbnail, and metadata every day — publish to **Yo
 
 ## What you get
 
-- **One new video every day** — 1920×1080 MP4 with animated slides and neural voiceover
-- **Zero-cost stack** — GitHub Actions, FFmpeg, Pillow, gTTS, YouTube Data API, Meta Graph API
+- **One new long-form video every day** — 6–8 minute (≈6–7 min neural voice; ≈8 min when gTTS fallback runs), 1280×720 MP4 built from 24 designed, animated slides with a neural voiceover, mastered audio, burned captions, and a chapter progress bar
+- **Honest packaging** — 3-element thumbnails and 50–70 character titles validated against clickbait/income-claim patterns, plus chaptered descriptions and an uploaded English SRT
+- **Zero-cost stack** — GitHub Actions, FFmpeg, Pillow, edge-tts (gTTS fallback), YouTube Data API, Meta Graph API
 - **Automatic publishing** — YouTube every run; Instagram Reels and Facebook Reels once Drive hosting is enabled
 - **Repo as memory** — every run and every strategy change is committed back to `knowledge/`
-- **Weekly self-improvement** — the pipeline scores its own themes from YouTube stats and writes better titles/hooks for next week
+- **Weekly self-improvement** — the pipeline scores its own themes from YouTube stats and writes validated title/hook pairs for next week
 - **No servers, no laptop** — runs entirely on GitHub's free runners on a fixed schedule
 
 ### Cost breakdown
@@ -32,12 +33,13 @@ Generate a faceless video, thumbnail, and metadata every day — publish to **Yo
 |---|---|---|
 | Scheduler / compute | GitHub Actions | Free (public repo) |
 | Video assembly | FFmpeg + Pillow | Free |
-| Voiceover | gTTS | Free |
+| Voiceover | edge-tts neural voice, gTTS fallback | Free |
+| Audio mastering + burned captions | FFmpeg (loudnorm, libass) | Free |
 | Thumbnail | Pillow | Free |
-| YouTube upload | YouTube Data API v3 | Free (OAuth quota) |
+| YouTube upload + captions | YouTube Data API v3 | Free (OAuth quota) |
 | Video hosting for Reels | Google Drive API | Free (15 GB) |
 | Instagram + Facebook Reels | Meta Graph API | Free |
-| Weekly title/hook generation | Hook formulas, optional Gemini free tier | Free |
+| Weekly title/hook generation | Deterministic formulas, optional Gemini free tier | Free |
 | **Total** | | **$0 / month** |
 
 ---
@@ -48,14 +50,15 @@ Generate a faceless video, thumbnail, and metadata every day — publish to **Yo
 GitHub Actions — Daily (02:00 UTC)                    GitHub Actions — Weekly (Sun 04:00 UTC)
 ┌─────────────────────────────────────────┐           ┌─────────────────────────────────────────┐
 │ daily_automation.py                     │           │ evolve.py                               │
-│  1. Pick topic  (base + evolved topics) │           │  1. Read knowledge/state.json           │
-│  2. Video       gTTS + Pillow + ffmpeg  │           │  2. Fetch YouTube stats for uploads     │
-│  3. Thumbnail   1280×720 PNG            │           │  3. Score themes by engagement          │
-│  4. Metadata    title / desc / tags     │           │  4. Generate new title + hook variants  │
-│  5. Upload      YouTube Data API v3     │           │  5. Update topic library (capped)       │
-│  6. Host        Google Drive public URL │           │  6. Append knowledge/evolution_log.md   │
-│  7. Post Reels  Meta Graph API          │           │  7. Commit knowledge/ back to repo      │
-│  8. Commit      knowledge/state.json    │           └───────────────────┬─────────────────────┘
+│  1. Pick topic  (5 themes, title+hook)  │           │  1. Read knowledge/state.json           │
+│  2. Script      24 scenes / 9 chapters  │           │  2. Fetch YouTube stats for uploads     │
+│  3. Video       neural TTS + 24 slides  │           │  3. Score themes by engagement          │
+│  4. Captions    burned ASS + SRT file   │           │  4. Generate validated title/hook pairs │
+│  5. Thumbnail   3-element 1280×720 PNG  │           │  5. Update topic library (capped)       │
+│  6. Metadata    chapters / tags / desc  │           │  6. Append knowledge/evolution_log.md   │
+│  7. Upload      YouTube + captions      │           │  7. Commit knowledge/ back to repo      │
+│  8. Host + Reels  Drive → Meta Graph    │           └───────────────────┬─────────────────────┘
+│  9. Commit      knowledge/state.json    │                               │
 └───────────────────┬─────────────────────┘                               │
                     └──────────────► knowledge/ (repo = persistent memory) ◄┘
 ```
@@ -64,22 +67,24 @@ GitHub Actions — Daily (02:00 UTC)                    GitHub Actions — Weekl
 
 | Step | What happens | Implementation |
 |---|---|---|
-| 1. Topic | Rotates through 5 base themes + up to 10 evolved variants; avoids repeating recent titles | `DAILY_TOPICS` + `knowledge/evolved_topics.json` |
-| 2. Video | 1920×1080 MP4: 5–7 gradient slides with title/subtitle, gTTS voiceover, ffmpeg concat | `generate_video()` |
-| 3. Thumbnail | 1280×720 PNG: gradient palette, big hook text, `AUTOMATED GUIDE`, `2026 EDITION` | `create_thumbnail()` |
-| 4. Metadata | Title, description, hashtags, tags, category 28 (Science & Technology), `private` | `generate_metadata()` |
-| 5. YouTube | Direct upload via YouTube Data API v3 (OAuth 2.0); custom thumbnail when channel is verified | `youtube_uploader.py` |
-| 6. Hosting | Uploads MP4 to Google Drive, makes it link-readable, returns direct download URL | `drive_uploader.py` |
-| 7. Reels | Instagram Reels (container → poll → publish) and Facebook Page Reels (init → finish by URL) | `social_uploader.py` |
-| 8. State | Appends `theme`, `title`, `hook`, `origin`, `youtube_id`, upload flags to `knowledge/state.json` and commits it | workflow step |
+| 1. Topic | Rotates through 5 themes (productivity, services, research, coding, creative) and paired titles/hooks from the base library + evolved entries; avoids repeating recent titles | `content_library.py` + `knowledge/evolved_topics.json` |
+| 2. Script | Builds 24 scenes: 3-part cold open, 5 tools × (intro, 3 steps, honest limit), workflow, common mistakes, recap + CTA; 9 chapter spans from real audio timings | `script_engine.py` |
+| 3. Video | edge-tts neural voice (`en-US-AndrewNeural`) with retries and gTTS fallback; per-scene audio joined with natural pauses and mastered (`loudnorm -15 LUFS`, 48 kHz stereo); 1920×1080 designed slides rendered with Pillow and cut into alternating zoompan clips → 1280×720 30 fps H.264/AAC MP4 | `media_engine.py` |
+| 4. Captions | Word-timed captions burned into the video (ASS) plus an English `.srt` uploaded to YouTube; sliding progress bar along the bottom | `media_engine.py` + `youtube_uploader.py` |
+| 5. Thumbnail | 1280×720 PNG with three elements only: topic label, 2–4 word hook (upper area, readable at 168×94), accent bar | `create_thumbnail()` |
+| 6. Metadata | Keyword-led first line, tool list, chapter timestamps, tags (5–10), hashtags (3–5), CTA; category 28 (Science & Technology), `private` | `generate_metadata()` |
+| 7. YouTube | Direct upload via YouTube Data API v3 (OAuth 2.0), SRT captions track, custom thumbnail when the channel is phone-verified | `youtube_uploader.py` |
+| 8. Hosting + Reels | Uploads MP4 to Google Drive, makes it link-readable, posts Instagram Reels and Facebook Page Reels | `drive_uploader.py` + `social_uploader.py` |
+| 9. State | Saves `theme`, `title`, `hook`, `origin`, duration, caption count, upload flags to `knowledge/state.json` and commits it | workflow step |
 
 ### Weekly self-evolution (`evolve.py`)
 
 - **Memory:** the repository is the memory between ephemeral runners (`knowledge/` is committed back with `[skip ci]`).
 - **Scoring:** pulls YouTube `views`, `likes`, `comments` for every recorded `youtube_id`; theme score = average `views + 5×likes + 20×comments`.
-- **Mutation:** for each theme, generates 3 fresh titles + hooks from six hook formulas (contrarian, benefit, transformation, how-to, warning, list). Hooks come from a per-theme pool.
-- **Optional AI:** if the `GEMINI_API_KEY` secret is set, Gemini proposes 3 angles per theme (validated: title ≤ 95 chars, hook ≤ 16 chars). Any failure falls back silently to the deterministic formulas.
-- **Selection:** keeps at most 2 evolved topics per theme (newest first) in `knowledge/evolved_topics.json`.
+- **Mutation:** for each theme, generates 3 fresh title + hook pairs from five long-form formulas (how-to, listicle, workflow, mistakes, honest look). Hooks come from a per-theme 2–4 word pool.
+- **Validation:** every candidate must pass `content_library.is_valid_title()` (30–70 chars) and `is_valid_hook()` (2–4 uppercase words, ≤16 chars), and must not match banned patterns (income promises, `$` amounts, "replace/obsolete", "cheating", "secret hack", "viral", 4-digit years, clickbait adjectives, jobs-destroyed claims). Invalid pairs are dropped.
+- **Optional AI:** if the `GEMINI_API_KEY` secret is set, Gemini proposes 3 pairs per theme under the same honesty prompt; output goes through the same validators. Any failure falls back silently to the deterministic formulas.
+- **Selection:** keeps at most 2 evolved entries per theme (newest first) in `knowledge/evolved_topics.json`; legacy entries without `format: 2` are discarded.
 - **Changelog:** every run appends a dated entry to `knowledge/evolution_log.md`.
 - **Guardrail:** the loop only writes JSON/Markdown under `knowledge/` — it never edits source code or workflows.
 
@@ -96,11 +101,15 @@ youtube-auto/
 │   ├── state.json              # Run history + used titles + upload IDs
 │   ├── evolved_topics.json     # Evolved topic library + theme scores
 │   └── evolution_log.md        # Human-readable evolution changelog
-├── daily_automation.py         # Main daily pipeline
-├── evolve.py                   # Weekly self-evolution logic
-├── youtube_uploader.py         # YouTube Data API v3 uploader
+├── daily_automation.py         # Main daily pipeline: topic → video → metadata → uploads → state
+├── content_library.py          # 5 format-2 themes (titles, hooks, tools, workflow, mistakes) + validators
+├── script_engine.py            # 24-scene long-form script builder, chapters, timestamps
+├── media_engine.py             # Neural TTS, audio mastering, slides, captions, video, thumbnail
+├── evolve.py                   # Weekly self-evolution logic (honest title/hook pairs)
+├── youtube_uploader.py         # YouTube Data API v3 uploader (+ SRT captions track)
 ├── drive_uploader.py           # Google Drive hosting (public link for Reels)
 ├── social_uploader.py          # Meta Graph API: Instagram Reels + Facebook Reels
+├── tests/test_pipeline.py      # Fast unit tests (no network / ffmpeg)
 ├── check_status.py             # Local status dashboard
 ├── requirements.txt            # Python dependencies
 ├── .env.template               # Local env template
@@ -165,21 +174,24 @@ On Windows PowerShell: `[Convert]::ToBase64String([IO.File]::ReadAllBytes("youtu
 ### 4. Run locally
 
 ```bash
-pip install -r requirements.txt        # needs ffmpeg on PATH for video generation
+pip install -r requirements.txt        # needs ffmpeg on PATH and network access for edge-tts
 cp .env.template .env                  # add local IDs / tokens if needed
-python daily_automation.py             # full daily run
+python daily_automation.py             # full daily run (set YTAUTO_DRY_RUN=1 to skip uploads)
 python evolve.py                       # one evolution step
 python check_status.py                 # local status dashboard
+python -m pytest tests/ -q             # fast unit tests
 ```
 
-> Local runs write generated media into git-ignored `daily_content/`; state and evolution files live in `knowledge/` and are tracked.
+> Local runs write generated media into git-ignored `daily_content/`; state and evolution files live in `knowledge/` and are tracked. Dry-run overrides: `YTAUTO_DRY_RUN=1`, plus optional `YTAUTO_CONTENT_DIR`, `YTAUTO_ASSETS_DIR`, `YTAUTO_KNOWLEDGE_DIR`.
 
 ---
 
 ## Configuration
 
-- **Add a theme:** add it to `DAILY_TOPICS` in `daily_automation.py`, `THEME_ANGLES` in `evolve.py`, and `tags_map` in `generate_metadata()`.
+- **Add a theme:** add a format-2 entry to `DAILY_TOPICS` in `content_library.py` (keys: `theme`, `format: 2`, `label`, `titles`/`hooks` ×4, `openers` ×3, `tools` ×5, `workflow` ×2, `mistakes` ×2, `recap` ×2), a matching palette in `PALETTES` in `media_engine.py`, angles in `THEME_ANGLES` in `evolve.py`, and copy in `THEME_SEO` in `daily_automation.py`.
+- **Content honesty rules:** `is_valid_title()` / `is_valid_hook()` in `content_library.py` enforce length, format, and banned patterns at load time and on every evolved candidate.
 - **Tune evolution:** engagement weights in `score_themes()`, library size via `MAX_VARIANTS_PER_THEME`, formulas in `TITLE_FORMULAS`, prompts in `gemini_variants()`.
+- **Tune media:** voice/rate, mastering filter, slide layout, caption style, and progress bar live in `media_engine.py` (`VOICE`, `AUDIO_FILTER`, `make_slide()`, `write_captions()`).
 - **Change schedule:** edit the `cron` entries in `.github/workflows/*.yml`.
 - **Upload visibility:** `generate_metadata()` sets `privacyStatus: "private"` — review in YouTube Studio before publishing.
 
@@ -204,11 +216,16 @@ The project is maintained by OpenCode using locally installed agent skills. Ever
 ## Current status & known limitations
 
 - **Daily + weekly workflows pass end-to-end**; YouTube uploads and state persistence work.
-- **YouTube custom thumbnails** return 403 until the channel is phone-verified: <https://www.youtube.com/verify>.
+- **Longer render per run:** each video runs about 6–7 minutes with the neural voice (about 8 minutes when the gTTS fallback takes over), built from 24 scenes, 24 synthesized segments, 24 rendered slides and a final mux. It takes several minutes on a runner, still well inside the 300-minute job timeout.
+- **Voice fallback:** neural TTS uses `edge-tts` (free, no API key); if that endpoint is blocked or fails after retries, the run automatically falls back to gTTS so uploads are never blocked. Check the run log for the chosen engine.
+- **Captions:** burned captions are always in the video; the separate English `.srt` track upload is best-effort and logged — a caption failure does not fail the video upload.
+- **YouTube custom thumbnails** return 403 until the channel is phone-verified: <https://www.youtube.com/verify>. The uploaded video and metadata still go through.
 - **Instagram/Facebook Reels** are skipped until **Google Drive API** is enabled in the Google Cloud project.
 - **OAuth tokens in "Testing" apps expire after 7 days** — if uploads fail with `invalid_grant`, re-authenticate locally and update the `*_TOKEN` secrets.
 - **Drive hosting is link-public** (`anyone: reader`) because Meta needs a public video URL; clean up old files periodically if desired.
 - **YouTube uploads are private by default** — a human reviews and publishes, or change `privacyStatus` to `public`.
+- **No view or income guarantees:** the pipeline improves packaging and consistency from real stats, but YouTube/Instagram/Facebook reach depends on many factors outside this repo. Titles, hooks, and thumbnails are validated to stay truthful rather than chase clicks.
+- **Reels format:** videos are rendered 16:9 (1280×720) for long-form YouTube; Meta accepts 16:9 but crops/letterboxes it. Render a 9:16 variant before treating Reels as a primary channel.
 - **Legacy scripts** (batch builders, Docker/Oracle deployment, Windows Task Scheduler helpers) are kept for reference but are not part of the CI flow.
 
 ## Public vs. private: what gets shared and what never does
@@ -263,12 +280,12 @@ What this channel publishes (AI tools, tutorials, productivity tips with synthet
 
 | | YouTube | Instagram Reels | Facebook Reels |
 |---|---|---|---|
-| **Format** | 16:9 1920×1080 upload; 1280×720 thumbnail | MP4 H.264/AAC, 3 s–15 min, ≤300 MB, **9:16 recommended** (16:9 accepted but cropped/letterboxed) | Vertical 9:16 recommended; same Meta rules |
+| **Format** | 16:9 1280×720 MP4 (6–8 min; ≈8 min when gTTS fallback runs); 1280×720 thumbnail; burned + uploaded captions | MP4 H.264/AAC, 3 s–15 min, ≤300 MB, **9:16 recommended** (16:9 accepted but cropped/letterboxed) | Vertical 9:16 recommended; same Meta rules |
 | **AI disclosure** | Required only for realistic synthetic/altered content — scripts, thumbnails, captions, own-voice TTS are exempt | Meta "AI info" label for photorealistic AI content; never impersonate real people | Same as Instagram |
 | **Monetization / reach** | Original & authentic content only — July 2025 "inauthentic content" policy excludes mass-produced/repetitive uploads | Original, non-watermarked content recommended; recycled content deprioritized | Partner Monetization Policies — original content only |
 | **Default in this repo** | **Private** until you review | **Public immediately** once Drive hosting works | **Public immediately** once Drive hosting works |
 
-- ✅ **Allowed:** AI tool tutorials and comparisons, productivity workflows, original narration, generated slides + gTTS voice, free-vs-paid breakdowns, educational tips with honest caveats.
+- ✅ **Allowed:** AI tool tutorials and comparisons, productivity workflows, original narration, generated slides + synthetic neural voice, free-vs-paid breakdowns, educational tips with honest caveats.
 - 🚫 **Never:** hate/harassment, nudity/sexual content, violence or dangerous acts, self-harm, illegal goods, scams/spam/fake engagement, harmful medical/election misinformation, doxxing or others' private data, copyrighted music/clips, impersonation.
 - ⚠️ **Auto-channel traps:** no guaranteed income or "replaces your job" claims; titles/thumbnails must match the video; verify pricing claims before publishing; avoid repetitive template spam (YouTube "inauthentic content"); mark content **not made for kids**; disclose sponsors/affiliates; render 9:16 before enabling Reels.
 - **Before switching a YouTube video to public:** verify tool names/pricing, check claims + thumbnails, add the AI-assistance note to the description, confirm no copyrighted assets or personal data, confirm "made for kids" is off.

@@ -1,23 +1,16 @@
 # Evolution Log
 
 Autonomous weekly changes to the content strategy.
-## 2026-12-31 - evolution v1
 
-- **Theme ranking:** no YouTube stats yet (heuristic/rotating mode)
-- **ai_money:** +3 titles (Why Most AI Side Hustles Advice Is Wrong (Do This Instead); 6 AI Tools That Feel Like Cheating (2026); I Replaced Expensive Freelancers With Free AI Apps)
-- **ai_coding:** +3 titles (Stop Paying For Junior Dev Salaries - AI Does It Free; Why Most AI Coding Advice Is Wrong (Do This Instead); Ship Apps 10x Faster With These AI Tools (No Experience Needed))
-- **ai_creative:** +3 titles (6 AI Tools That Feel Like Cheating (2026); Create Viral Content Free With These AI Tools (No Experience Needed); Stop Paying For Design Agencies - AI Does It Free)
-- **ai_research:** +3 titles (Why Most AI Research Advice Is Wrong (Do This Instead); Stop Paying For Research Assistants - AI Does It Free; Research 10x Faster With These AI Tools (No Experience Needed))
-- **ai_productivity:** +3 titles (6 AI Tools That Feel Like Cheating (2026); Stop Paying For $500/Month - AI Does It Free; How To Automate Your Workflow In 10 Minutes Using AI)
-- **Library:** 5 base + 5 evolved = 10 topics
+> 2027-01-01: Library upgraded to format 2 (long-form, honest title/hook pairs). Pre-upgrade entries were cleared.
 
-## 2026-12-31 - evolution v2
+## 2027-01-01 - evolution v3
 
 - **Theme ranking (YouTube stats):** ai_productivity (0.0 avg)
-- **ai_money:** +3 titles (Why Most AI Side Hustles Advice Is Wrong (Do This Instead); 6 AI Tools That Feel Like Cheating (2026); I Replaced Expensive Freelancers With Free AI Apps)
-- **ai_coding:** +3 titles (Stop Paying For Junior Dev Salaries - AI Does It Free; Why Most AI Coding Advice Is Wrong (Do This Instead); Ship Apps 10x Faster With These AI Tools (No Experience Needed))
-- **ai_creative:** +3 titles (6 AI Tools That Feel Like Cheating (2026); Create Viral Content Free With These AI Tools (No Experience Needed); Stop Paying For Design Agencies - AI Does It Free)
-- **ai_research:** +3 titles (Why Most AI Research Advice Is Wrong (Do This Instead); Stop Paying For Research Assistants - AI Does It Free; Research 10x Faster With These AI Tools (No Experience Needed))
-- **ai_productivity:** +3 titles (6 AI Tools That Feel Like Cheating (2026); Stop Paying For $500/Month - AI Does It Free; How To Automate Your Workflow In 10 Minutes Using AI)
+- **ai_coding:** +3 titles (AI for Coding: Five Tools and a Practical Workflow; 5 AI Tools for Coding: What They Do and Where They Fail; An Honest Look at AI Tools for Coding)
+- **ai_productivity:** +3 titles (5 AI Tools for Productivity: What They Do and Where They Fail; Productivity With AI: Five Tools, Common Mistakes, and Next Steps; An Honest Look at AI Tools for Productivity)
+- **ai_creative:** +3 titles (5 AI Tools for Creative Work: What They Do and Where They Fail; AI for Creative Work: Five Tools and a Practical Workflow; Creative Work With AI: Five Tools, Common Mistakes, and Next Steps)
+- **ai_money:** +3 titles (How to Offer AI Services to Clients (Honest Guide); 5 AI Tools for Client Services: What They Do and Where They Fail; Client Services With AI: Five Tools, Common Mistakes, and Next Steps)
+- **ai_research:** +3 titles (AI for Research: Five Tools and a Practical Workflow; Research With AI: Five Tools, Common Mistakes, and Next Steps; How to Research Faster Without Getting Fooled (Honest Guide))
 - **Library:** 5 base + 5 evolved = 10 topics
 
