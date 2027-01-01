@@ -11,7 +11,7 @@ Generate a faceless video, thumbnail, and metadata every day — publish to **Yo
 [![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Cost](https://img.shields.io/badge/cost-%240%2Fmonth-brightgreen)](https://github.com/jampy468/youtube-auto/actions)
 
-[How it works](#how-it-works) · [Self-evolution](#weekly-self-evolution) · [Setup](#setup) · [Configuration](#configuration) · [Status](#current-status--known-limitations)
+[How it works](#how-it-works) · [Self-evolution](#weekly-self-evolution) · [Setup](#setup) · [Configuration](#configuration) · [Public vs. private](#public-vs-private-what-gets-shared-and-what-never-does) · [Status](#current-status--known-limitations)
 
 </div>
 
@@ -211,11 +211,53 @@ The project is maintained by OpenCode using locally installed agent skills. Ever
 - **YouTube uploads are private by default** — a human reviews and publishes, or change `privacyStatus` to `public`.
 - **Legacy scripts** (batch builders, Docker/Oracle deployment, Windows Task Scheduler helpers) are kept for reference but are not part of the CI flow.
 
-## Security notes
+## Public vs. private: what gets shared and what never does
 
-- No credentials are committed; `.gitignore` blocks `*credentials.json`, `*token.pickle`, `.env`, and generated media.
-- Tokens and keys live only in GitHub Actions secrets.
-- If a secret is ever pasted into chat, logs, or shell history, rotate it.
+### Public today
+
+| Item | Where | Visibility |
+|---|---|---|
+| Source code, workflows, README, legacy scripts | GitHub repo (public) | Anyone on the internet |
+| `knowledge/state.json`, `evolved_topics.json`, `evolution_log.md` | GitHub repo | Anyone — includes title/hook strategy, theme scores, video IDs, upload flags |
+| Workflow artifacts (`daily_content/`, `output/`, `batch_output/`) | Actions run artifacts, 30-day retention | Accessible to anyone who can read the repo — treat as public |
+| Workflow logs and job summaries | Actions run page | Anyone |
+| Uploaded YouTube videos | YouTube channel | **Private by default** (`privacyStatus: "private"`) until you publish them |
+| Instagram Reels + Facebook Reels | Linked IG account / FB Page | **Public immediately** once Drive hosting succeeds — `social_uploader.py` publishes live, with no draft stage |
+| Hosted MP4 for Reels | Google Drive | **Anyone with the link** (`anyone: reader`) — required so Meta can fetch it; delete old files periodically |
+| Channel / Page identity | YouTube, Instagram, Facebook | Public on every post (account names, captions, hashtags) |
+
+> **Want the strategy private?** Make the GitHub repo private. Code and workflows hide, but free Actions minutes drop from unlimited to 2,000/month (still plenty for this pipeline), and workflow status badges stop rendering publicly. Unpublish artifacts or shorten retention if you also don't want generated videos downloadable.
+
+### Never public — secrets and local-only files
+
+| Secret / file | Lives in | What exposure means |
+|---|---|---|
+| `youtube_credentials.json`, `google_drive_credentials.json` | Local disk only (gitignored) | Contains OAuth **client secret** — rotate in Google Cloud Console if leaked |
+| `youtube_token.pickle`, `google_drive_token.pickle` | Local disk; base64 copies in `YOUTUBE_TOKEN` / `GOOGLE_DRIVE_TOKEN` secrets | Refresh tokens grant full upload/Drive access — re-authenticate and update secrets if leaked |
+| `FB_PAGE_ACCESS_TOKEN` | GitHub secret only | Can post/manage the Facebook Page — regenerate in Meta Business settings |
+| `INSTAGRAM_IG_USER_ID`, `FACEBOOK_PAGE_ID` | GitHub secrets only | Not passwords, but account-specific config — keep out of the repo anyway |
+| `GEMINI_API_KEY` | GitHub secret only | Billable/quota access to Gemini — revoke in Google AI Studio |
+| `.env` | Local disk only (gitignored) | Local overrides — never commit |
+| `.env.template`, `youtube_credentials.template.json` | Repo | Placeholders only — safe to publish |
+
+Rules that keep this true:
+
+- `.gitignore` blocks `*credentials.json`, `*token.pickle`, `.env`, and all generated media (`daily_content/`, `*.mp4`, `*.mp3`, `*.png`, …).
+- Tokens and keys live only in GitHub Actions secrets; GitHub masks them in logs. Never `echo` them in workflows, and never paste them into issues, PRs, commits, screenshots, or chat.
+- If a secret ever touches chat, shell history, screenshots, or a commit, treat it as compromised and rotate it — rewriting git history does not revoke a leaked credential.
+- Quick local check before pushing:
+
+```bash
+git ls-files | grep -iE "credential|token|pickle|\.env$"   # only template files should appear
+```
+
+### Content rules before posting publicly
+
+- **YouTube is safe by default:** every upload stays `private` until you review title, description, thumbnail, and audio in YouTube Studio and publish/schedule it. Change `privacyStatus` only deliberately.
+- **Reels are live immediately:** there is no review step for Instagram/Facebook. To test without publishing publicly, leave `GOOGLE_DRIVE_*` unset (Drive failures skip the Reels step) or remove the `INSTAGRAM_IG_USER_ID` / `FACEBOOK_PAGE_ID` secrets.
+- **Disclose AI where platforms require it:** videos use synthetic voice (gTTS) and programmatic slides. Follow current YouTube synthetic-content disclosure rules and Meta's AI-content labeling — especially if you later add realistic AI imagery, video, or cloned voices.
+- **Only publish assets you own:** the pipeline currently uses generated gradients, system fonts, and gTTS audio. Avoid copyrighted music/footage, third-party trademarks, or other people's personal data.
+- **Protect monetization and channel standing:** YouTube can limit or demonetize repetitive/bulk low-quality uploads. Keep the private review step, fix tick-mark typos, and don't post the same title/thumbnail on repeat loops.
 
 ## Roadmap ideas
 
