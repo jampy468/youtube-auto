@@ -1,6 +1,44 @@
-# youtube-auto
+<div align="center">
 
-Fully automated daily AI-content system. Every day it generates a faceless video, thumbnail, and metadata, publishes to **YouTube**, **Instagram Reels**, and **Facebook Reels**, records the run in the repo, and **evolves its own content strategy every week** from real performance data — all running 24/7 on GitHub Actions for **$0**.
+# 🤖 youtube-auto
+
+### Fully automated daily AI videos — made, published, and self-improved while you sleep.
+
+Generate a faceless video, thumbnail, and metadata every day — publish to **YouTube**, **Instagram Reels**, and **Facebook Reels** — then **evolve the content strategy weekly** from real performance data. All on GitHub Actions for **$0/month**.
+
+[![Daily Automation](https://github.com/jampy468/youtube-auto/actions/workflows/daily-automation.yml/badge.svg?branch=main)](https://github.com/jampy468/youtube-auto/actions/workflows/daily-automation.yml)
+[![Weekly Self-Evolution](https://github.com/jampy468/youtube-auto/actions/workflows/evolve.yml/badge.svg?branch=main)](https://github.com/jampy468/youtube-auto/actions/workflows/evolve.yml)
+[![Python 3.13](https://img.shields.io/badge/Python-3.13-3776AB?logo=python&logoColor=white)](https://www.python.org/)
+[![Cost](https://img.shields.io/badge/cost-%240%2Fmonth-brightgreen)](https://github.com/jampy468/youtube-auto/actions)
+
+[How it works](#how-it-works) · [Self-evolution](#weekly-self-evolution) · [Setup](#setup) · [Configuration](#configuration) · [Status](#current-status--known-limitations)
+
+</div>
+
+---
+
+## What you get
+
+- **One new video every day** — 1920×1080 MP4 with animated slides and neural voiceover
+- **Zero-cost stack** — GitHub Actions, FFmpeg, Pillow, gTTS, YouTube Data API, Meta Graph API
+- **Automatic publishing** — YouTube every run; Instagram Reels and Facebook Reels once Drive hosting is enabled
+- **Repo as memory** — every run and every strategy change is committed back to `knowledge/`
+- **Weekly self-improvement** — the pipeline scores its own themes from YouTube stats and writes better titles/hooks for next week
+- **No servers, no laptop** — runs entirely on GitHub's free runners on a fixed schedule
+
+### Cost breakdown
+
+| Component | Tool | Cost |
+|---|---|---|
+| Scheduler / compute | GitHub Actions | Free (public repo) |
+| Video assembly | FFmpeg + Pillow | Free |
+| Voiceover | gTTS | Free |
+| Thumbnail | Pillow | Free |
+| YouTube upload | YouTube Data API v3 | Free (OAuth quota) |
+| Video hosting for Reels | Google Drive API | Free (15 GB) |
+| Instagram + Facebook Reels | Meta Graph API | Free |
+| Weekly title/hook generation | Hook formulas, optional Gemini free tier | Free |
+| **Total** | | **$0 / month** |
 
 ---
 
