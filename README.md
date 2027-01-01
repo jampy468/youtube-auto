@@ -126,7 +126,7 @@ youtube-auto/
 
 | Workflow | File | Schedule | Manual trigger | Purpose |
 |---|---|---|---|---|
-| Daily AI Automation | `daily-automation.yml` | `0 2 * * *` (02:00 UTC daily) | `gh workflow run daily-automation.yml` | Generate + upload video, persist state |
+| Daily AI Automation | `daily-automation.yml` | `0 2 * * *` (02:00 UTC daily) | `gh workflow run daily-automation.yml` (`-f force=true` to run again the same day) | Generate + upload video, persist state |
 | Weekly Self-Evolution | `evolve.yml` | `0 4 * * 0` (Sundays 04:00 UTC) | `gh workflow run evolve.yml` | Score stats, evolve topics, commit changelog |
 
 Both workflows request `contents: write` so they can commit `knowledge/` back to the repo. Daily content videos/thumbnails/logs are uploaded as the `daily-content-<run>` artifact (30-day retention).
@@ -182,7 +182,7 @@ python check_status.py                 # local status dashboard
 python -m pytest tests/ -q             # fast unit tests
 ```
 
-> Local runs write generated media into git-ignored `daily_content/`; state and evolution files live in `knowledge/` and are tracked. Dry-run overrides: `YTAUTO_DRY_RUN=1`, plus optional `YTAUTO_CONTENT_DIR`, `YTAUTO_ASSETS_DIR`, `YTAUTO_KNOWLEDGE_DIR`.
+> Local runs write generated media into git-ignored `daily_content/`; state and evolution files live in `knowledge/` and are tracked. Dry-run overrides: `YTAUTO_DRY_RUN=1`, `YTAUTO_FORCE=1` (ignore the once-per-day guard), plus optional `YTAUTO_CONTENT_DIR`, `YTAUTO_ASSETS_DIR`, `YTAUTO_KNOWLEDGE_DIR`.
 
 ---
 

@@ -35,6 +35,7 @@ STATE_FILE = KNOWLEDGE_DIR / "state.json"
 EVOLVED_FILE = KNOWLEDGE_DIR / "evolved_topics.json"
 LOG_FILE = CONTENT_DIR / "automation.log"
 DRY_RUN = os.environ.get("YTAUTO_DRY_RUN", "").strip().lower() in {"1", "true", "yes"}
+FORCE = os.environ.get("YTAUTO_FORCE", "").strip().lower() in {"1", "true", "yes"}
 
 # Load .env file if exists
 ENV_FILE = BASE_DIR / ".env"
@@ -302,7 +303,7 @@ async def run_daily_automation():
     today = datetime.now().date().isoformat()
 
     # Check if already ran today
-    if state.get("last_run") == today:
+    if state.get("last_run") == today and not FORCE:
         log("Already ran today. Skipping.")
         return
 
