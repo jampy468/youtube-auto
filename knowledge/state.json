@@ -1,10 +1,11 @@
 {
-  "last_run": "2027-01-01",
-  "day_count": 3,
+  "last_run": "2027-01-02",
+  "day_count": 4,
   "used_titles": [
     "Stop Doing Manual Work: AI Automation Guide 2026",
     "5 AI-Assisted Services Real Clients Will Pay For",
-    "How to Research Anything Faster With AI (Without Getting Fooled)"
+    "How to Research Anything Faster With AI (Without Getting Fooled)",
+    "How to Build a Small App With AI (Beginner Workflow)"
   ],
   "videos_created": [
     {
@@ -57,6 +58,24 @@
       "instagram_uploaded": false,
       "facebook_uploaded": true,
       "publish_at": "2027-01-03T15:00:00Z"
+    },
+    {
+      "id": "daily_20270102",
+      "title": "How to Build a Small App With AI (Beginner Workflow)",
+      "theme": "ai_coding",
+      "hook": "BUILD FASTER",
+      "origin": "base",
+      "youtube_id": "JW2bylWcAPA",
+      "date": "2027-01-02",
+      "duration": 376.5,
+      "video": "/home/runner/work/youtube-auto/youtube-auto/daily_content/videos/daily_20270102.mp4",
+      "thumbnail": "/home/runner/work/youtube-auto/youtube-auto/daily_content/thumbnails/daily_20270102.png",
+      "captions": "/home/runner/work/youtube-auto/youtube-auto/daily_content/metadata/daily_20270102.srt",
+      "youtube_uploaded": true,
+      "publish_at": "2027-01-04T15:00:00Z",
+      "captions_uploaded": true,
+      "instagram_uploaded": false,
+      "facebook_uploaded": true
     }
   ],
   "uploads": {
@@ -76,6 +95,15 @@
       "facebook": true,
       "timestamp": "2027-01-01T02:54:06.331884",
       "publish_at": "2027-01-03T15:00:00Z"
+    },
+    "daily_20270102": {
+      "youtube": true,
+      "youtube_id": "JW2bylWcAPA",
+      "publish_at": "2027-01-04T15:00:00Z",
+      "captions": true,
+      "instagram": false,
+      "facebook": true,
+      "timestamp": "2027-01-02T02:39:09.759031"
     }
   }
 }
