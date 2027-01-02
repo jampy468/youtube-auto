@@ -21,18 +21,17 @@ jobs:
           page = os.environ["FACEBOOK_PAGE_ID"]
           ig = os.environ["INSTAGRAM_IG_USER_ID"]
           G = "https://graph.facebook.com/v21.0"
+          print("ig secret: len", len(ig), "digits", ig.isdigit(), "same_as_page", ig == page)
           def show(label, r):
               print("==", label, "HTTP", r.status_code)
               try:
                   d = r.json()
               except Exception:
                   print(r.text[:400]); return
-              s = json.dumps(d, indent=1)
-              s = s.replace(tok, "<TOKEN>")
-              print(s[:3000])
-          show("debug_token", requests.get(f"{G}/debug_token", params={"input_token": tok, "access_token": tok}, timeout=30))
-          show("page", requests.get(f"{G}/{page}", params={"fields": "id,name,instagram_business_account{id,username},connected_instagram_account{id,username}", "access_token": tok}, timeout=30))
-          show("ig", requests.get(f"{G}/{ig}", params={"fields": "id,username,account_type", "access_token": tok}, timeout=30))
-          show("ig_media", requests.get(f"{G}/{ig}/media", params={"fields": "id,media_type", "limit": 2, "access_token": tok}, timeout=30))
-          show("me", requests.get(f"{G}/me", params={"fields": "id,name", "access_token": tok}, timeout=30))
+              s = json.dumps(d, indent=1).replace(tok, "<TOKEN>")
+              print(s[:2500])
+          show("page_full", requests.get(f"{G}/{page}", params={"fields": "id,name,instagram_business_account,connected_instagram_account,instagram_accounts.limit(10){id,username},link,verification_status", "access_token": tok}, timeout=30))
+          show("page_ig_edges", requests.get(f"{G}/{page}/instagram_accounts", params={"access_token": tok}, timeout=30))
+          show("page_ig_ba_edge", requests.get(f"{G}/{page}/instagram_business_account", params={"access_token": tok}, timeout=30))
+          show("me_accounts", requests.get(f"{G}/me/accounts", params={"fields": "id,name,instagram_business_account{id,username}", "access_token": tok}, timeout=30))
           PY
