@@ -1,0 +1,38 @@
+name: Meta Token Diagnose
+on:
+  workflow_dispatch:
+jobs:
+  diag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+      - run: pip install -q requests
+      - name: Diagnose Meta token
+        env:
+          FB_PAGE_ACCESS_TOKEN: ${{ secrets.FB_PAGE_ACCESS_TOKEN }}
+          INSTAGRAM_IG_USER_ID: ${{ secrets.INSTAGRAM_IG_USER_ID }}
+          FACEBOOK_PAGE_ID: ${{ secrets.FACEBOOK_PAGE_ID }}
+        run: |
+          python - <<'PY'
+          import os, json, requests
+          tok = os.environ["FB_PAGE_ACCESS_TOKEN"]
+          page = os.environ["FACEBOOK_PAGE_ID"]
+          ig = os.environ["INSTAGRAM_IG_USER_ID"]
+          G = "https://graph.facebook.com/v21.0"
+          def show(label, r):
+              print("==", label, "HTTP", r.status_code)
+              try:
+                  d = r.json()
+              except Exception:
+                  print(r.text[:400]); return
+              s = json.dumps(d, indent=1)
+              s = s.replace(tok, "<TOKEN>")
+              print(s[:3000])
+          show("debug_token", requests.get(f"{G}/debug_token", params={"input_token": tok, "access_token": tok}, timeout=30))
+          show("page", requests.get(f"{G}/{page}", params={"fields": "id,name,instagram_business_account{id,username},connected_instagram_account{id,username}", "access_token": tok}, timeout=30))
+          show("ig", requests.get(f"{G}/{ig}", params={"fields": "id,username,account_type", "access_token": tok}, timeout=30))
+          show("ig_media", requests.get(f"{G}/{ig}/media", params={"fields": "id,media_type", "limit": 2, "access_token": tok}, timeout=30))
+          show("me", requests.get(f"{G}/me", params={"fields": "id,name", "access_token": tok}, timeout=30))
+          PY
